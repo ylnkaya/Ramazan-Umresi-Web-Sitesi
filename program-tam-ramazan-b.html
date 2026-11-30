@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
   <title>Tam Ramazan — Medine Ağırlıklı | Ramazan Umresi</title>
   <meta name="description" content="Ramazan'ın tamamını kutsal topraklarda geçirme. 33 gün Mekke, 9 gün Medine. Daha uzun Medine konaklaması ile premium seçenek."/>
+  <meta name="theme-color" content="#0F1A33"/>
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg"/>
+  <meta property="og:title" content="Tam Ramazan — Medine Ağırlıklı | Ramazan Umresi"/>
+  <meta property="og:description" content="Ramazan'ın tamamını kutsal topraklarda geçirme. 33 gün Mekke, 9 gün Medine. Daha uzun Medine konaklaması ile premium seçenek."/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:locale" content="tr_TR"/>
+  <meta property="og:url" content="https://ramazanumreturlari.com/program-tam-ramazan-b.html"/>
+  <meta property="og:image" content="https://ramazanumreturlari.com/images/genel/og-kapak.jpg"/>
+  <meta name="twitter:card" content="summary_large_image"/>
   <link rel="preconnect" href="https://fonts.googleapis.com"/>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
@@ -127,26 +136,20 @@
     .cta-btn:hover { background: #D4B470; }
     footer { background: #080E1E; color: rgba(255,255,255,.3); text-align: center; padding: 24px; font-size: .8rem; }
     @media(max-width:768px){ .hero__sep { display: none; } .price-box { position: static; } }
-.pc-result__inner{flex-direction:column;align-items:flex-start}}
   
-    /* ─── PRICE BOX CALCULATOR ─── */
-    .pb-sec-lbl{font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:10px}
-    .pb-optional{font-size:.6rem;text-transform:none;letter-spacing:0;opacity:.5;font-style:italic;margin-left:6px}
-    .pb-rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:4px}
-    .pb-room{background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12);color:var(--white);padding:10px 6px;border-radius:3px;cursor:pointer;text-align:center;transition:all .2s;width:100%}
-    .pb-room:hover{border-color:rgba(201,168,96,.5)}
-    .pb-room--sel{border-color:var(--gold);background:rgba(201,168,96,.18)}
-    .pb-room__t{font-size:.78rem;font-weight:500;margin-bottom:3px}
-    .pb-room__p{font-size:.68rem;opacity:.65}
-    .pb-room__p small{font-size:.6rem}
-    .pb-children{border-top:1px solid rgba(255,255,255,.08)}
-    .pb-child{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08);color:var(--white)}
-    .pb-age{font-size:.85rem}
-    .pb-chpr{font-size:.7rem;opacity:.5;margin-top:2px}
-    .pb-ctr{display:flex;align-items:center}
-    .pb-ctr button{width:28px;height:28px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:var(--white);cursor:pointer;font-size:1rem;line-height:1;border-radius:2px;transition:background .15s}
-    .pb-ctr button:hover{background:rgba(255,255,255,.2)}
-    .pb-ctr span{width:30px;text-align:center;font-size:.9rem;font-weight:500;color:var(--white)}
+    /* ─── FİYAT KUTUSU (sade) ─── */
+    .pb-list { margin: 10px 0 18px; }
+    .pb-row { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,.1); }
+    .pb-row span { font-size: 1rem; color: rgba(255,255,255,.8); }
+    .pb-row b { font-family: var(--ff-serif); font-size: 1.6rem; font-weight: 400; color: var(--gold); }
+    .pb-kids { font-size: .9rem; color: rgba(255,255,255,.65); line-height: 1.6; }
+    .pb-kids strong { color: rgba(255,255,255,.85); font-weight: 500; }
+    .pb-inc { font-size: .9rem; color: rgba(255,255,255,.65); margin-top: 10px; }
+    .btn-line { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 10px; padding: 14px;
+      border: 1px solid rgba(37,211,102,.6); color: #fff; font-size: .8rem; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; border-radius: 2px; }
+    .btn-line:hover { background: rgba(37,211,102,.12); }
+    .cta-btn--wa { background: transparent; color: #fff; border: 1px solid rgba(37,211,102,.6); margin-left: 10px; }
+    .cta-btn--wa:hover { background: rgba(37,211,102,.12); }
   
     /* ─── SEKMELİ İÇERİK ─────────────────────────────── */
     .prog-tabs { display: flex; gap: 0; border-bottom: 2px solid var(--cream2); margin: 32px 0 24px; }
@@ -157,13 +160,53 @@
     .prog-tab--active { color: var(--navy); border-bottom-color: var(--gold2); }
     .prog-panel { display: none; }
     .prog-panel--active { display: block; }
-    /* ─── BİLGİ ROZETLERİ ─────────────────────────────── */
-    .info-badges { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 40px; }
-    .ib { background: var(--cream2); padding: 12px 18px; min-width: 90px; }
-    .ib__label { font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
-    .ib__val { font-family: var(--ff-serif); font-size: 1rem; color: var(--navy); }
-    .ib__val--gold { color: var(--gold2); font-weight: 600; }
-    @media(max-width:700px){ .prog-tab{ font-size:.65rem; padding-right:12px; } .ib{ padding:10px 12px; } }
+    /* ─── MOBİL MENÜ ─── */
+    .nav__burger { display: none; flex-direction: column; gap: 5px; width: 26px; padding: 4px 0; background: none; border: 0; cursor: pointer; }
+    .nav__burger span { display: block; height: 1.5px; background: rgba(255,255,255,.8); transition: var(--tr); }
+    .nav__burger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .nav__burger.open span:nth-child(2) { opacity: 0; }
+    .nav__burger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+    .nav__mobile { display: none; position: fixed; top: 64px; left: 0; right: 0; bottom: 0; background: rgba(10,14,30,.98); z-index: 99;
+      flex-direction: column; align-items: center; justify-content: center; gap: 32px; }
+    .nav__mobile.open { display: flex; }
+    .nav__mobile a { font-family: var(--ff-serif); font-size: 1.8rem; color: rgba(255,255,255,.85); }
+    .footer__firma { color: rgba(201,168,96,.75); margin-top: 6px; }
+    @media(max-width:900px){ .nav__links, .nav__cta { display: none; } .nav__burger { display: flex; } }
+    /* ─── TELEFON: okunabilirlik ─── */
+    @media(max-width:640px){
+      body { font-size: 17px; }
+      .nav__inner { height: 64px; padding: 0 18px; }
+      .nav svg { height: 40px; }
+      .logo-tag { display: none; }
+      .hero { min-height: 0; padding-top: 64px; }
+      .hero__inner { padding: 28px 20px 36px; }
+      .breadcrumb { font-size: .78rem; letter-spacing: .08em; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+      .hero__no, .eyebrow { font-size: .8rem; letter-spacing: .14em; }
+      .hero__title { font-size: 2.1rem; }
+      .hero__desc { font-size: 1.02rem; color: rgba(255,255,255,.72); margin-bottom: 24px; }
+      .hero__meta { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 20px; }
+      .hero__meta-label { font-size: .75rem; letter-spacing: .1em; color: rgba(255,255,255,.55); }
+      .hero__meta-value { font-size: 1.45rem; }
+      .section { padding: 36px 0 56px; }
+      .prog-tab { font-size: .8rem; padding: 12px 14px 12px 0; letter-spacing: .06em; }
+      .back { font-size: .85rem; margin-bottom: 8px; }
+      .block-title { font-size: 1.35rem; }
+      .list li { font-size: 1rem; }
+      .tag { font-size: .78rem; padding: 6px 10px; }
+      .info-card__city { font-size: .78rem; }
+      .info-card__name { font-size: 1.25rem; }
+      .info-card__detail { font-size: .95rem; }
+      .price-box { padding: 26px 22px; }
+      .price-box__label { font-size: .8rem; letter-spacing: .12em; color: rgba(255,255,255,.6); }
+      .btn-gold, .cta-btn, .btn-line { font-size: .88rem; padding: 16px; }
+      .price-box__sub { font-size: .85rem; color: rgba(255,255,255,.55); }
+      .cta-sec { padding: 56px 0; }
+      .cta-sec p { font-size: 1.02rem; color: rgba(255,255,255,.7); }
+      .cta-btn { display: block; }
+      .cta-btn--wa { margin: 10px 0 0; }
+      footer { font-size: .9rem; color: rgba(255,255,255,.5); }
+      .wa-float { right: 16px; bottom: 16px; width: 54px; height: 54px; }
+    }
   </style>
 <style>.wa-float{position:fixed;right:22px;bottom:22px;width:58px;height:58px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:900;transition:transform .2s}.wa-float:hover{transform:scale(1.08)}</style>
 </head>
@@ -186,17 +229,27 @@
         <text x="108" y="36" font-family="Georgia, serif" font-size="15" letter-spacing="4" fill="white">RAMAZAN</text>
         <line x1="108" y1="44" x2="360" y2="44" stroke="#C9A860" stroke-width="0.5" opacity="0.35"/>
         <text x="108" y="60" font-family="Georgia, serif" font-size="15" letter-spacing="4" fill="white">UMRESİ</text>
-        <text x="108" y="75" font-family="Georgia, serif" font-size="6.5" letter-spacing="3.5" fill="#C9A860" opacity="0.8">KUTSAL TOPRAKLARA YOLCULUK</text>
+        <text x="108" y="75" font-family="Georgia, serif" font-size="6.5" letter-spacing="3.5" fill="#C9A860" opacity="0.8" class="logo-tag">KUTSAL TOPRAKLARA YOLCULUK</text>
       </svg></a>
     <div class="nav__links">
       <a href="index.html#hakkimizda">Hakkımızda</a>
       <a href="index.html#programlar">Programlar</a>
       <a href="index.html#oteller">Konaklamalar</a>
+      <a href="index.html#sss">SSS</a>
       <a href="index.html#iletisim">İletişim</a>
     </div>
-    <a href="index.html#iletisim" class="nav__cta">Bilgi Al</a>
+    <a href="index.html?program=program-tam-ramazan-b#on-kayit" class="nav__cta">Ön Kayıt</a>
+    <button class="nav__burger" aria-label="Menüyü aç" aria-expanded="false" type="button"><span></span><span></span><span></span></button>
   </div>
 </nav>
+<div class="nav__mobile" role="dialog" aria-label="Mobil Menü">
+  <a href="index.html">Ana Sayfa</a>
+  <a href="index.html#programlar">Tüm Programlar</a>
+  <a href="index.html#oteller">Konaklamalar</a>
+  <a href="index.html#sss">Sıkça Sorulan Sorular</a>
+  <a href="index.html?program=program-tam-ramazan-b#on-kayit">Ön Kayıt Formu</a>
+  <a href="index.html#iletisim">İletişim</a>
+</div>
 
 <!-- HERO -->
 <section class="hero">
@@ -235,7 +288,6 @@
 
 <!-- MAIN -->
 <section class="section">
-<div class="container"><div class="info-badges"><div class="ib"><div class="ib__label">Süre</div><div class="ib__val ">42 Gün</div></div><div class="ib"><div class="ib__label">Mekke</div><div class="ib__val ">33 Gece</div></div><div class="ib"><div class="ib__label">Medine</div><div class="ib__val ">9 Gece</div></div><div class="ib"><div class="ib__label">Vize</div><div class="ib__val ">Dahil</div></div><div class="ib"><div class="ib__label">Sigorta</div><div class="ib__val ">Dahil</div></div><div class="ib"><div class="ib__label">Güzergah</div><div class="ib__val ">CID → MED</div></div><div class="ib"><div class="ib__label">Uçuş</div><div class="ib__val ">İç Hat Bağlantılı</div></div></div></div>
 
   <div class="container">
     <div class="two-col">
@@ -309,41 +361,17 @@
       <!-- SAĞ: FİYAT KUTUSU -->
       <div>
         <div class="price-box">
-          <div class="price-box__label">Toplam Tutar (USD)</div>
-          <div class="price-box__from"><span>$</span><span id="pbAmt">4.500</span></div>
-          <div class="price-box__note" id="pbDesc">2 yetişkin · 2 kişilik oda</div>
-          <div class="price-box__divider"></div>
-          <div class="pb-sec-lbl">Oda Tipi</div>
-          <div class="pb-rooms">
-            <button type="button" class="pb-room pb-room--sel" data-n="2" data-p="2250" onclick="pbSelectRoom(this)"><div class="pb-room__t">2 Kişilik</div><div class="pb-room__p">$2.250<small>/kişi</small></div></button>
-            <button type="button" class="pb-room" data-n="3" data-p="2050" onclick="pbSelectRoom(this)"><div class="pb-room__t">3 Kişilik</div><div class="pb-room__p">$2.050<small>/kişi</small></div></button>
-            <button type="button" class="pb-room" data-n="4" data-p="1850" onclick="pbSelectRoom(this)"><div class="pb-room__t">4 Kişilik</div><div class="pb-room__p">$1.850<small>/kişi</small></div></button>
+          <div class="price-box__label">Kişi Başı Fiyatlar (USD)</div>
+          <div class="pb-list">
+            <div class="pb-row"><span>2 Kişilik Oda</span><b>$2.250</b></div>
+            <div class="pb-row"><span>3 Kişilik Oda</span><b>$2.050</b></div>
+            <div class="pb-row"><span>4 Kişilik Oda</span><b>$1.850</b></div>
           </div>
-          <div class="pb-sec-lbl" style="margin-top:20px">Çocuk Ekle <span class="pb-optional">isteğe bağlı</span></div>
-          <div class="pb-children">
-            <div class="pb-child" data-p="550">
-              <div><div class="pb-age">0 – 2 Yaş</div><div class="pb-chpr">+$550 / kişi</div></div>
-              <div class="pb-ctr"><button type="button" onclick="pbDelta(this,-1)">−</button><span>0</span><button type="button" onclick="pbDelta(this,1)">+</button></div>
-            </div>
-            <div class="pb-child" data-p="900">
-              <div><div class="pb-age">3 – 5 Yaş</div><div class="pb-chpr">+$900 / kişi</div></div>
-              <div class="pb-ctr"><button type="button" onclick="pbDelta(this,-1)">−</button><span>0</span><button type="button" onclick="pbDelta(this,1)">+</button></div>
-            </div>
-            <div class="pb-child" data-p="1050">
-              <div><div class="pb-age">6 – 11 Yaş</div><div class="pb-chpr">+$1.050 / kişi</div></div>
-              <div class="pb-ctr"><button type="button" onclick="pbDelta(this,-1)">−</button><span>0</span><button type="button" onclick="pbDelta(this,1)">+</button></div>
-            </div>
-          </div>
-          <div class="price-box__divider" style="margin-top:20px"></div>
-          <table class="ptable">
-            <tr><td>Süre</td><td>42 Gün</td></tr>
-            <tr><td>Güzergah</td><td>CID → MED</td></tr>
-            <tr><td>Uçuş</td><td>İç hat bağlantılı</td></tr>
-            <tr><td>Vize</td><td>Dahil</td></tr>
-            <tr><td>Sigorta</td><td>Dahil</td></tr>
-          </table>
-          <a href="index.html#iletisim" class="btn-gold">Bilgi Al / Ön Kayıt</a>
-          <div class="price-box__sub">WhatsApp'tan bilgi alın veya ön kayıt yaptırın.</div>
+          <div class="pb-kids"><strong>Çocuk fiyatları</strong> (kişi başı): 0–2 Yaş: $550 · 3–5 Yaş: $900 · 6–11 Yaş: $1.050</div>
+          <div class="pb-inc">Uçak bileti, vize ve sigorta fiyata dahildir.</div>
+          <a href="index.html?program=program-tam-ramazan-b#on-kayit" class="btn-gold">Ön Kayıt Formu</a>
+          <a href="#" class="btn-line js-wa" target="_blank" rel="noopener">WhatsApp'tan Sor</a>
+          <div class="price-box__sub">Ön kayıt, kesin rezervasyon anlamına gelmez.</div>
         </div>
       </div>
     </div>
@@ -354,48 +382,19 @@
 <section class="cta-sec">
   <div class="container">
     <h2>Bu Program İlginizi Çekti mi?</h2>
-    <p>Detaylı bilgi almak veya ön kayıt yaptırmak için WhatsApp üzerinden bizimle iletişime geçin.</p>
-    <a href="index.html#iletisim" class="cta-btn">Bilgi Al / Ön Kayıt</a>
+    <p>Ön kayıt formunu doldurun veya WhatsApp üzerinden bize yazın, ekibimiz size dönüş yapsın.</p>
+    <a href="index.html?program=program-tam-ramazan-b#on-kayit" class="cta-btn">Ön Kayıt Formu</a><a href="#" class="cta-btn cta-btn--wa js-wa" target="_blank" rel="noopener">WhatsApp'tan Sor</a>
   </div>
 </section>
 
 
 
-  <footer><p>© Ramazan Umresi. Tüm hakları saklıdır.</p></footer>
+  <footer>
+    <p>© 2026 Ramazan Umre Turları. Tüm hakları saklıdır.</p>
+    <p class="footer__firma">Organizasyon: Yeşil Turizm · 20 Yıllık Tecrübe ve Güvenle</p>
+    <p><a href="tel:+905404454443">+90 540 445 44 43</a> · <a href="mailto:ramazanumreturlari@hotmail.com">ramazanumreturlari@hotmail.com</a></p>
+  </footer>
 
-<script>
-(function(){
-  var roomN=2, roomP=2250;
-  function fmt(n){return n.toLocaleString('tr-TR');}
-  function calc(){
-    var tot=roomN*roomP;
-    document.querySelectorAll('.pb-child').forEach(function(c){
-      var v=parseInt(c.querySelector('.pb-ctr span').textContent);
-      if(v>0) tot+=v*parseInt(c.dataset.p);
-    });
-    document.getElementById('pbAmt').textContent=fmt(tot);
-    var ch=[];
-    document.querySelectorAll('.pb-child').forEach(function(c){
-      var v=parseInt(c.querySelector('.pb-ctr span').textContent);
-      if(v>0) ch.push(v+' çocuk ('+c.querySelector('.pb-age').textContent+')');
-    });
-    var d=roomN+' yetişkin · '+roomN+' kişilik oda';
-    if(ch.length) d+=' + '+ch.join(', ');
-    document.getElementById('pbDesc').textContent=d;
-  }
-  window.pbSelectRoom=function(btn){
-    document.querySelectorAll('.pb-room').forEach(function(b){b.classList.remove('pb-room--sel');});
-    btn.classList.add('pb-room--sel');
-    roomN=parseInt(btn.dataset.n); roomP=parseInt(btn.dataset.p);
-    calc();
-  };
-  window.pbDelta=function(btn,d){
-    var sp=btn.parentNode.querySelector('span');
-    sp.textContent=Math.max(0,parseInt(sp.textContent)+d);
-    calc();
-  };
-})();
-</script>
 
 <script>
 (function(){
@@ -431,21 +430,13 @@
 <script>
 (function(){
   var NO='905404454443';
-  var prog=(document.querySelector('h1')||{}).textContent||'Ramazan Umresi';
-  function msg(full){
-    var t='Merhaba, '+prog.trim()+' için ';
-    if(!full) return t+'bilgi almak istiyorum.';
-    var a=document.getElementById('pbAmt'), d=document.getElementById('pbDesc');
-    t+='bilgi almak ve ön kayıt yaptırmak istiyorum.';
-    if(a&&d) t+='\nSeçimim: '+d.textContent.trim()+' — Toplam: $'+a.textContent.trim();
-    return t;
-  }
-  document.querySelectorAll('a.nav__cta, a.btn-gold, a.cta-btn, a.wa-float').forEach(function(el){
-    var full=!el.classList.contains('nav__cta');
-    el.target='_blank'; el.rel='noopener';
-    el.href='https://wa.me/'+NO+'?text='+encodeURIComponent(msg(false));
-    el.addEventListener('click',function(){ el.href='https://wa.me/'+NO+'?text='+encodeURIComponent(msg(full)); });
-  });
+  var prog=((document.querySelector('h1')||{}).textContent||'Ramazan Umresi').trim();
+  var url='https://wa.me/'+NO+'?text='+encodeURIComponent('Merhaba, '+prog+' programı hakkında bilgi almak istiyorum.');
+  document.querySelectorAll('a.js-wa, a.wa-float').forEach(function(el){ el.href=url; el.target='_blank'; el.rel='noopener'; });
+  var b=document.querySelector('.nav__burger'), m=document.querySelector('.nav__mobile');
+  function set(o){ b.classList.toggle('open',o); m.classList.toggle('open',o); b.setAttribute('aria-expanded',o); document.body.style.overflow=o?'hidden':''; }
+  b.addEventListener('click',function(){ set(!m.classList.contains('open')); });
+  m.querySelectorAll('a').forEach(function(a){ a.addEventListener('click',function(){ set(false); }); });
 })();
 </script>
 </body>
