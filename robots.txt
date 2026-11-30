@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /tools/
+Disallow: /S%C4%B0TE/
+
+Sitemap: https://ramazanumreturlari.com/sitemap.xml

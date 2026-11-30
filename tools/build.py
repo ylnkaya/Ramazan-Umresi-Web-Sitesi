@@ -10,6 +10,7 @@ elle düzenlemeyin; bir sonraki çalıştırmada üzerine yazılır.
 import datetime as dt
 import hashlib
 import html
+import json
 import os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -20,6 +21,7 @@ SITE = {
     "url": "https://ramazanumreturlari.com/",
     "firma": "Yeşil Turizm",
     "tursab": "12281",
+    "iata": "88224964",
     "wa_show": "+90 540 445 44 43",
     "wa_tel": "+905404454443",
     "ofis_show": "+90 224 220 11 88",
@@ -196,7 +198,8 @@ NAV = [("index.html#programlar", "Programlar", "programlar"), ("konaklama.html",
        ("iletisim.html", "İletişim", "iletisim")]
 
 
-def head(title, desc, path, og_img="images/genel/og-kapak.jpg", preload=None):
+def head(title, desc, path, og_img="images/genel/og-kapak.jpg", preload=None, ld=None):
+    lds = "".join(f'\n<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in (ld or []))
     pre = f'\n<link rel="preload" as="image" href="{preload}" media="(max-width: 700px)">' if preload else ""
     return f'''<!DOCTYPE html>
 <html lang="tr">
@@ -219,7 +222,7 @@ def head(title, desc, path, og_img="images/genel/og-kapak.jpg", preload=None):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v={ver("assets/site.css")}">
+<link rel="stylesheet" href="assets/site.css?v={ver("assets/site.css")}">{lds}
 </head>
 <body>
 '''
@@ -248,7 +251,7 @@ def footer(wa_text="Merhaba, Ramazan Umresi programları hakkında bilgi almak i
       <div class="ftr__brand">
         <a class="logo" href="index.html" aria-label="Ana sayfa">{LOGO}</a>
         <p>Ramazan umresi organizasyonları {SITE['firma']} tarafından düzenlenir.</p>
-        <span class="badge">TÜRSAB Belge No: {SITE['tursab']}</span>
+        <span class="badge">TÜRSAB Belge No: {SITE['tursab']}</span> <span class="badge">IATA {SITE['iata']}</span>
       </div>
       <div><h4>Programlar</h4><ul>{progs}</ul></div>
       <div><h4>Kurumsal</h4><ul>
@@ -261,7 +264,7 @@ def footer(wa_text="Merhaba, Ramazan Umresi programları hakkında bilgi almak i
         <li>{e(SITE['adres'])}</li></ul></div>
     </div>
     <div class="ftr__legal">
-      <span>© 2026 {SITE['name']} · {SITE['firma']} · TÜRSAB {SITE['tursab']}</span>
+      <span>© 2026 {SITE['name']} · {SITE['firma']} · TÜRSAB {SITE['tursab']} · IATA {SITE['iata']}</span>
       <span>{SITE['domain']} · ramazanumre.com</span>
     </div>
   </div>
@@ -375,12 +378,41 @@ def contact_info():
 </div>'''
 
 
+def ld_agency():
+    return {
+        "@context": "https://schema.org", "@type": "TravelAgency",
+        "name": SITE["name"], "url": SITE["url"], "image": SITE["url"] + "images/genel/og-kapak.jpg",
+        "telephone": SITE["wa_tel"], "email": SITE["email"],
+        "parentOrganization": {"@type": "Organization", "name": SITE["firma"]},
+        "address": {"@type": "PostalAddress", "streetAddress": "Aktarhüssam Mah. Fevzi Çakmak Cad. Grup Apt. No:35 D:5",
+                    "addressLocality": "Osmangazi", "addressRegion": "Bursa", "addressCountry": "TR"},
+        "identifier": [{"@type": "PropertyValue", "propertyID": "TÜRSAB", "value": SITE["tursab"]},
+                       {"@type": "PropertyValue", "propertyID": "IATA", "value": SITE["iata"]}],
+    }
+
+
+def ld_trip(p):
+    return {
+        "@context": "https://schema.org", "@type": "TouristTrip",
+        "name": p["full"], "description": p["desc"], "url": SITE["url"] + p["slug"] + ".html",
+        "touristType": "Umre", "provider": {"@type": "TravelAgency", "name": SITE["name"], "url": SITE["url"]},
+        "itinerary": {"@type": "ItemList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "item": {"@type": "City", "name": "Mekke"}},
+            {"@type": "ListItem", "position": 2, "item": {"@type": "City", "name": "Medine"}}]},
+        "offers": [{"@type": "Offer", "name": f"{n} kişilik oda, kişi başı", "price": v, "priceCurrency": "USD",
+                    "availabilityStarts": "2026-11-01", "validFrom": "2026-11-01", "url": SITE["url"] + p["slug"] + ".html"} for n, v in p["rooms"]],
+        "subjectOf": {"@type": "Event", "name": p["full"], "startDate": p["dep"].isoformat(), "endDate": p["ret"].isoformat(),
+                      "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+                      "location": {"@type": "Place", "name": "Mekke ve Medine", "address": {"@type": "PostalAddress", "addressCountry": "SA"}}},
+    }
+
+
 # ─── Sayfalar ────────────────────────────────────────────────────
 def page_index():
     cards = "".join(card(p) for p in PROGRAMS)
     return (head("2027 Ramazan Umresi | Yeşil Turizm güvencesiyle Ramazan Umre Turları",
-                 "15, 20 ve 42 günlük 2027 Ramazan Umresi programları. Fiyatlar, oteller ve tarihler bir arada. TÜRSAB 12281 belgeli Yeşil Turizm güvencesiyle.",
-                 "", preload="images/genel/kaaba-night-mobil.jpg")
+                 "14, 20 ve 42 günlük 2027 Ramazan Umresi programları. 5 Şubat'tan itibaren gidiş, kişi başı $1.300'dan başlayan fiyatlar. TÜRSAB 12281 belgeli Yeşil Turizm güvencesiyle.",
+                 "", preload="images/genel/kaaba-night-mobil.jpg", ld=[ld_agency()])
             + header("programlar") + f'''
 <main>
 <section class="hero" style="background-image:url('images/genel/kaaba-night.jpg')">
@@ -398,7 +430,7 @@ def page_index():
   </div>
 </section>
 <div class="trust"><div class="wrap"><ul>
-  <li>{icon("shield")}<div><b>TÜRSAB {SITE['tursab']}</b>Belgeli acente: {SITE['firma']}</div></li>
+  <li>{icon("shield")}<div><b>TÜRSAB {SITE['tursab']}</b>IATA {SITE['iata']} · {SITE['firma']}</div></li>
   <li>{icon("years")}<div><b>20 yıla yakın</b>Hac ve umre tecrübesi</div></li>
   <li>{icon("plane")}<div><b>Tek fiyat</b>Uçak, vize, sigorta, konaklama</div></li>
   <li>{icon("pin")}<div><b>Bursa ofisi</b>Yüz yüze görüşme imkânı</div></li>
@@ -434,7 +466,7 @@ def page_index():
   <div class="wrap">
     <div class="sec-head"><div class="kicker">Neden biz</div><h2>Yolculuğun her adımında aynı ekip</h2></div>
     <div class="why">
-      <div class="why__item">{icon("shield")}<h3>Belgeli ve adresli</h3><p>{SITE['firma']}, TÜRSAB {SITE['tursab']} numaralı belgeyle çalışır. Bursa'daki ofisimize gelip programı yüz yüze konuşabilirsiniz.</p></div>
+      <div class="why__item">{icon("shield")}<h3>Belgeli ve adresli</h3><p>{SITE['firma']}, TÜRSAB {SITE['tursab']} numaralı belgeyle çalışan, IATA ({SITE['iata']}) üyesi bir acentedir. Bursa'daki ofisimize gelip programı yüz yüze konuşabilirsiniz.</p></div>
       <div class="why__item">{icon("plane")}<h3>Fiyat baştan net</h3><p>Uçak bileti, vize, sigorta, konaklama, transferler, kahvaltı ve akşam yemeği fiyata dahil. Dahil olmayanlar ve iptal koşulları da her program sayfasında yazılı.</p></div>
       <div class="why__item">{icon("users")}<h3>Rehber yanınızda</h3><p>Deneyimli rehberlerimiz eşliğinde 6 umrenizi yapar, Bedir ve Taif'i ziyaret edersiniz. Umre rehberi kitabı ve yol çantalarınız bizden.</p></div>
     </div>
@@ -479,7 +511,7 @@ def page_program(p, i):
     faq_html = "".join(f"<details{' open' if k == 0 else ''}><summary>{e(q)}</summary><p>{e(ans)}</p></details>" for k, (q, ans) in enumerate(faq))
     return (head(f"{p['full']} ({p['days']} gün) | 2027 Ramazan Umresi",
                  f"{p['full']}: {p['days']} gün, Mekke {p['mekke']} gün, Medine {p['medine']} gün. Kişi başı {usd(from_price(p))}'dan başlayan fiyatlar. Uçak, vize ve otel dahil.",
-                 f"{p['slug']}.html") + header("programlar") + f'''
+                 f"{p['slug']}.html", ld=[ld_trip(p)]) + header("programlar") + f'''
 <main>
 <section class="phero">
   <div class="wrap">
@@ -621,6 +653,7 @@ def page_hakkimizda():
     <div class="facts-box"><dl>
       <dt>Firma</dt><dd>{SITE['firma']} Seyahat Acentası</dd>
       <dt>TÜRSAB</dt><dd>Belge No: {SITE['tursab']}</dd>
+      <dt>IATA</dt><dd>{SITE['iata']}</dd>
       <dt>Adres</dt><dd>{e(SITE['adres'])}</dd>
       <dt>Ofis</dt><dd><a href="tel:{SITE['ofis_tel']}">{SITE['ofis_show']}</a></dd>
       <dt>WhatsApp</dt><dd><a href="#" data-wa="Merhaba, bilgi almak istiyorum.">{SITE['wa_show']}</a></dd>
@@ -649,7 +682,9 @@ SSS = [
 
 def page_sss():
     items = "".join(f"<details{' open' if k == 0 else ''}><summary>{e(q)}</summary><p>{e(a)}</p></details>" for k, (q, a) in enumerate(SSS))
-    return (head("Sık Sorulanlar | 2027 Ramazan Umresi", "Kayıt, tarihler, oteller, fiyata dahil olanlar ve çocuk fiyatları hakkında sık sorulan sorular.", "sss.html")
+    return (head("Sık Sorulanlar | 2027 Ramazan Umresi", "Kayıt, tarihler, oteller, fiyata dahil olanlar ve çocuk fiyatları hakkında sık sorulan sorular.", "sss.html",
+                 ld=[{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+                     {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in SSS]}])
             + header("sss") + f'''
 <main>
 <section class="pagehead"><div class="wrap"><h1>Sık sorulanlar</h1><p>Ramazan umresi için bize en çok sorulan sorular ve cevapları.</p></div></section>
@@ -677,15 +712,43 @@ def page_iletisim():
 ''' + footer())
 
 
+def page_404():
+    links = "".join(f'<a class="other" href="{p["slug"]}.html"><b>{e(p["full"])}</b><span>{p["days"]} gün · {usd(from_price(p))}\'dan</span></a>' for p in PROGRAMS)
+    return (head("Sayfa bulunamadı | Ramazan Umre Turları", "Aradığınız sayfa bulunamadı.", "404.html").replace('<meta name="description"', '<meta name="robots" content="noindex">\n<meta name="description"')
+            + header() + f'''
+<main>
+<section class="pagehead"><div class="wrap"><h1>Sayfa bulunamadı</h1><p>Aradığınız sayfa taşınmış ya da hiç olmamış olabilir.</p></div></section>
+<section class="sec">
+  <div class="wrap two">
+    <div><h2 style="font-size:2rem;margin-bottom:14px">Programlarımız</h2><div class="others" style="grid-template-columns:1fr">{links}</div></div>
+    <div class="facts-box"><h3 style="font-size:1.5rem;margin-bottom:8px">Yardım ister misiniz?</h3>
+      <p style="color:var(--muted);margin-bottom:16px">WhatsApp'tan yazın, size hemen yardımcı olalım.</p>
+      <a class="btn btn--wa" style="width:100%" href="#" data-wa="Merhaba, sitenizde bir sayfayı bulamadım.">{WA_SVG} WhatsApp'tan yaz</a>
+      <p style="margin-top:14px"><a class="btn btn--line-dark" href="index.html" style="width:100%">Ana sayfaya dön</a></p></div>
+  </div>
+</section>
+</main>
+''' + footer())
+
+
 def main():
     pages = {"index.html": page_index(), "konaklama.html": page_konaklama(), "hakkimizda.html": page_hakkimizda(),
              "sss.html": page_sss(), "iletisim.html": page_iletisim()}
     for i, p in enumerate(PROGRAMS):
         pages[p["slug"] + ".html"] = page_program(p, i)
+    pages["404.html"] = page_404()
     for name, content in pages.items():
         with open(os.path.join(ROOT, name), "w", encoding="utf-8") as f:
             f.write(content)
         print("yazıldı:", name)
+    urls = [k for k in pages if k != "404.html"]
+    today = dt.date.today().isoformat()
+    sm = "".join(f"  <url><loc>{SITE['url']}{'' if k == 'index.html' else k}</loc><lastmod>{today}</lastmod></url>\n" for k in urls)
+    with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
+        f.write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{sm}</urlset>\n')
+    with open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8") as f:
+        f.write(f"User-agent: *\nAllow: /\nDisallow: /tools/\nDisallow: /S%C4%B0TE/\n\nSitemap: {SITE['url']}sitemap.xml\n")
+    print("yazıldı: sitemap.xml, robots.txt")
 
 
 if __name__ == "__main__":
