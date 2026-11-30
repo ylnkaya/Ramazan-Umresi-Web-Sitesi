@@ -7,6 +7,7 @@ Fiyat, tarih, otel gibi bilgileri değiştirmek için aşağıdaki SITE ve PROGR
 verisini düzenleyip betiği tekrar çalıştırın. Üretilen .html dosyalarını
 elle düzenlemeyin; bir sonraki çalıştırmada üzerine yazılır.
 """
+import datetime as dt
 import html
 import os
 
@@ -28,64 +29,102 @@ SITE = {
     "saat": "Hafta içi 09:00 – 18:00",
 }
 
-# Ramazan 2027 yaklaşık 8 Şubat – 8 Mart; gece aralıkları tarihler kesinleşince güncellenecek.
+# Bilgiler Yeşil Turizm'in 2027 Ramazan umresi broşürlerinden alınmıştır.
+D = dt.date
+# Ramazan 2027 yaklaşık tarihleri (takvimde arka plan olarak gösterilir)
+RAMAZAN = {"start": D(2027, 2, 8), "last10": D(2027, 2, 27), "bayram": D(2027, 3, 9)}
+TL = (D(2027, 2, 5), D(2027, 3, 18))  # takvim ekseninin başı ve sonu
+
 INCLUDED = [
-    "Tüm Türkiye'den iç hat bağlantılı uçak bileti",
-    "Cidde giriş / Medine çıkış",
-    "Havalimanı transferleri",
-    "Mekke – Medine arası VIP otobüs",
-    "Umre vizesi işlemleri",
-    "Seyahat sigortası",
-    "Diyanet İşleri Başkanlığı kartı",
-    "6 umre ibadeti",
-    "Bedir ziyareti ve Taif gezisi",
-    "Türk aşçılarla yemek hizmeti",
-    "Deneyimli din görevlisi rehberliği",
-    "7/24 Türkçe destek hattı",
+    "Ekonomik sınıf gidiş – dönüş uçak bileti",
+    "Suudi Arabistan umre vizesi işlemleri ve ücretleri",
+    "Havalimanında karşılama ve uğurlama",
+    "Diyanet kimlik kartı ve umre seyahat sigortası",
+    "Mekke ve Medine'de belirtilen ekonomik otellerde konaklama",
+    "Havalimanı – otel ve Mekke – Medine arası transferler",
+    "Mekke ve Medine'deki tüm ziyaretler",
+    "Tenim, Hudeybiye, Cirane ve Arafat umreleri",
+    "Sabah kahvaltısı ve akşam yemeği",
+    "Yeşil Turizm rehberlik hizmetleri",
+    "Umre rehberi kitabı",
+    "Seyahat çantası, omuz çantası ve terlik çantası",
+    "5 litre zemzem",
 ]
-EXCLUDED = ["Kişisel harcamalar ve alışveriş", "Pasaport ücreti", "Programda yazmayan ek turlar"]
+EXCLUDED = ["Her türlü kişisel harcama ve otel ekstraları", "Yurt dışı çıkış harcı", "Tur programında olmayan ekstra geziler"]
+NOTES = [
+    "Vize alındıktan sonraki iptallerde 300 USD masraf bedeli alınır.",
+    "Uçak bileti kesildikten sonraki iptallerde 250 USD bilet ceza bedeli alınır.",
+    "Vize ve havayolu şirketinin tarih ve fiyat değişiklikleri programa yansıtılır.",
+    "Vize ve bilet işlemleri için ödemenin tamamlanmış olması gerekir. Ödemesini tamamlayan misafirlerimiz sonradan gelen zamlardan etkilenmez.",
+    "Tur dönüş tarihinden önce dönmek isteyen yolcularımızın bilet ve transfer ücretleri kendilerine aittir.",
+]
 KIDS = [("0–2 yaş", 550), ("3–5 yaş", 900), ("6–11 yaş", 1050)]
+KIDS_NOTE = "Çocuk fiyatları yataksızdır. Çocuğunuz için ayrı yatak isterseniz programın kişi başı fiyatından 100 USD indirim yapılır."
+HOTEL_MEKKE = {"name": "Hidaya Towers", "line": "Servisli otel · Maskuta durağı, Zemzem Tower arkası"}
+HOTEL_MEDINE = {"name": "Merkeziye bölgesi", "line": "Mescid-i Nebevî'ye yaklaşık 350 m, yürüme mesafesinde"}
+COMMON = ["6 umre", "Bedir ziyareti", "Taif gezisi"]
 
 PROGRAMS = [
     {
         "slug": "program-ramazan-basi", "no": "1", "name": "Ramazan Başı", "full": "Ramazan Başı Programı",
-        "days": 15, "mekke": 11, "medine": 4, "nights": (1, 15),
+        "days": 14, "mekke": 10, "medine": 4,
+        "dep": D(2027, 2, 5), "move": D(2027, 2, 14), "ret": D(2027, 2, 18),
         "rooms": [(2, 1450), (3, 1350), (4, 1300)],
-        "short": "Ramazan'ın ilk yarısı, teravihler Mescid-i Haram'da.",
-        "desc": "Ramazan'ın ilk gecelerini Kâbe'nin yanında karşılamak isteyenler için 15 günlük program. "
-                "Mekke'de 11, Medine'de 4 gün kalırsınız; uçak, vize, sigorta ve transferler fiyata dahildir.",
+        "extra": [],
+        "desc": "Ramazan'ın ilk günlerini Kâbe'nin yanında karşılamak isteyenler için 14 günlük program. "
+                "Mekke'de 10, Medine'de 4 gün kalırsınız; uçak, vize, sigorta, transferler ve konaklama fiyata dahildir.",
         "who": "İzin süresi kısıtlı olanlar ve Ramazan'ın başını kutsal topraklarda geçirmek isteyenler",
     },
     {
         "slug": "program-ramazan-sonu", "no": "2", "name": "Ramazan Sonu", "full": "Ramazan Sonu Programı",
-        "days": 20, "mekke": 16, "medine": 4, "nights": (11, 30),
+        "days": 20, "mekke": 16, "medine": 4,
+        "dep": D(2027, 2, 24), "move": D(2027, 3, 11), "ret": D(2027, 3, 15),
         "rooms": [(2, 1650), (3, 1550), (4, 1450)],
-        "short": "Son 20 gün; Kadir Gecesi Mescid-i Haram'da.",
-        "desc": "Ramazan'ın son 20 gününü kapsayan program, Kadir Gecesi'nin arandığı son on geceyi de içine alır. "
+        "extra": ["Kadir Gecesi ve Bayram Mekke'de"],
+        "desc": "Ramazan'ın son günlerini, Kadir Gecesi'ni ve bayramı Mekke'de geçirdiğiniz 20 günlük program. "
                 "Mekke'de 16, Medine'de 4 gün kalırsınız.",
-        "who": "Kadir Gecesi'ni Harem'de ihya etmek isteyenler",
+        "who": "Kadir Gecesi'ni ve bayramı Harem'de geçirmek isteyenler",
     },
     {
-        "slug": "program-tam-ramazan-a", "no": "3", "name": "Tam Ramazan", "full": "Tam Ramazan — Mekke Ağırlıklı",
-        "tag": "Mekke ağırlıklı",
-        "days": 42, "mekke": 38, "medine": 4, "nights": (1, 30),
+        "slug": "program-tam-ramazan-a", "no": "3", "name": "Tam Ramazan", "full": "Tam Ramazan · 38 Gün Mekke",
+        "days": 42, "mekke": 38, "medine": 4,
+        "dep": D(2027, 2, 5), "move": D(2027, 3, 14), "ret": D(2027, 3, 18),
         "rooms": [(2, 1950), (3, 1800), (4, 1650)],
-        "short": "Bütün Ramazan, ağırlıklı olarak Mekke'de.",
-        "desc": "İlk teravihten bayrama kadar bütün Ramazan'ı kutsal topraklarda geçirirsiniz. "
+        "extra": ["Kadir Gecesi ve Bayram Mekke'de"],
+        "desc": "Ramazan başlamadan yola çıkar, bütün ayı ve bayramı Mekke'de geçirir, ardından Medine'ye geçersiniz. "
                 "42 günün 38'i Mekke'de, 4'ü Medine'de geçer.",
-        "who": "Ramazan'ın her gecesini Harem'de geçirmek isteyenler",
+        "who": "Ramazan'ın her gününü Harem'de geçirmek isteyenler",
     },
     {
-        "slug": "program-tam-ramazan-b", "no": "4", "name": "Tam Ramazan", "full": "Tam Ramazan — Medine Ağırlıklı",
-        "tag": "Medine ağırlıklı",
-        "days": 42, "mekke": 33, "medine": 9, "nights": (1, 30),
+        "slug": "program-tam-ramazan-b", "no": "4", "name": "Tam Ramazan", "full": "Tam Ramazan · 9 Gün Medine",
+        "days": 42, "mekke": 33, "medine": 9,
+        "dep": D(2027, 2, 5), "move": D(2027, 3, 9), "ret": D(2027, 3, 18),
         "rooms": [(2, 2250), (3, 2050), (4, 1850)],
-        "short": "Bütün Ramazan, Medine'de daha uzun kalış.",
-        "desc": "Bütün Ramazan'ı kapsayan programın Medine'ye daha çok zaman ayıran seçeneği. "
-                "42 günün 33'ü Mekke'de, 9'u Medine'de geçer; Mescid-i Nebevî'de daha uzun vakit geçirirsiniz.",
-        "who": "Medine'de daha uzun kalmak ve Ravza'yı tekrar tekrar ziyaret etmek isteyenler",
+        "extra": ["Kadir Gecesi ve Bayram Mekke'de", "Medine'de 40 vakit namaz imkânı"],
+        "desc": "Bütün Ramazan'ı ve bayramı Mekke'de geçirip Medine'de daha uzun kaldığınız 42 günlük program. "
+                "33 gün Mekke'de, 9 gün Medine'de kalırsınız; Mescid-i Nebevî'de 40 vakit namaz kılma imkânı bulursunuz.",
+        "who": "Medine'de daha uzun kalmak isteyenler",
     },
 ]
+
+AYLAR = ["", "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+AY_KISA = ["", "Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara"]
+
+
+def tarih(d, yil=False):
+    return f"{d.day} {AYLAR[d.month]}" + (f" {d.year}" if yil else "")
+
+
+def pos(d):
+    """Takvim ekseninde günün yüzde konumu (gün başı)."""
+    span = (TL[1] - TL[0]).days + 1
+    return round((d - TL[0]).days * 100 / span, 3)
+
+
+def pos_end(d):
+    span = (TL[1] - TL[0]).days + 1
+    return round(((d - TL[0]).days + 1) * 100 / span, 3)
+
 
 HOTEL_PHOTOS = [
     ("hidaya-01-dis-cephe.jpg", "Hidaya Towers dış cephe"),
@@ -265,21 +304,32 @@ def form(program=None, title="Ön kayıt bırakın", sub="Bilgilerinizi bırakı
 </form>'''
 
 
-def calendar(progs):
-    axis = "".join(f"<span>{i}</span>" for i in range(1, 31))
+def calendar(progs, legend=True):
+    r0, r10, bay = pos(RAMAZAN["start"]), pos(RAMAZAN["last10"]), pos(RAMAZAN["bayram"])
+    zones = (f'<span class="tl__ram" style="left:{r0}%;width:{bay - r0}%"></span>'
+             f'<span class="tl__ten" style="left:{r10}%;width:{bay - r10}%"></span>'
+             f'<span class="tl__bay" style="left:{bay}%"></span>')
+    ticks = [(TL[0], ""), (D(2027, 2, 15), ""), (D(2027, 2, 25), ""), (D(2027, 3, 5), ""), (TL[1], "")]
+    axis = "".join(f'<span style="left:{(pos(d) + pos_end(d)) / 2}%">{d.day} {AY_KISA[d.month]}</span>' for d, _ in ticks)
+    top = (f'<span style="left:{r0}%;width:{r10 - r0}%">Ramazan</span>'
+           f'<span class="t" style="left:{r10}%;width:{bay - r10}%">Son on gece</span>'
+           f'<span class="b" style="left:{bay}%">Bayram</span>')
     rows = ""
     for p in progs:
-        a, b = p["nights"]
-        bars = f'<span class="cal__bar" style="grid-column:{a}/{min(b, 20) + 1}"></span>' if a <= 20 else ""
-        if b >= 21:
-            bars += f'<span class="cal__bar cal__bar--kadir" style="grid-column:{max(a, 21)}/{b + 1}"></span>'
-        rows += (f'<div class="cal__row-name">Program {p["no"]} · {e(p["name"])}<small>Ramazan\'ın {a}–{b}. geceleri</small></div>'
-                 f'<div class="cal__track" role="img" aria-label="{e(p["full"])}: Ramazan\'ın {a}. – {b}. geceleri">'
-                 f'<span class="cal__kadir"></span>{bars}</div>')
-    return f'''<div class="cal">
-  <div class="cal__grid">
-    <div class="cal__axis-pad"></div><div class="cal__axis" aria-hidden="true">{axis}<em class="cal__kadir-label">Son on gece<span> · Kadir Gecesi</span></em></div>
+        a, m, z = pos(p["dep"]), pos(p["move"]), pos_end(p["ret"])
+        label = f'Program {p["no"]} · {e(p["name"])}' if len(progs) > 1 else e(p["full"])
+        rows += (f'<div class="tl__name">{label}<small>{tarih(p["dep"])} – {tarih(p["ret"])} · {p["days"]} gün</small></div>'
+                 f'<div class="tl__track" role="img" aria-label="{e(p["full"])}: {tarih(p["dep"])} gidiş, {tarih(p["move"])} Medine\'ye geçiş, {tarih(p["ret"])} dönüş">{zones}'
+                 f'<span class="tl__mk" style="left:{a}%;width:{m - a}%"><i>Mekke {p["mekke"]}</i></span>'
+                 f'<span class="tl__md" style="left:{m}%;width:{z - m}%"><i>Medine {p["medine"]}</i></span></div>')
+    leg = ('<div class="tl__legend"><span><i class="mk"></i>Mekke</span><span><i class="md"></i>Medine</span>'
+           '<span><i class="ram"></i>Ramazan</span><span><i class="ten"></i>Son on gece</span></div>') if legend else ""
+    return f'''<div class="tl">
+  {leg}
+  <div class="tl__grid">
+    <div class="tl__pad"></div><div class="tl__top" aria-hidden="true">{top}</div>
     {rows}
+    <div class="tl__pad"></div><div class="tl__axis" aria-hidden="true">{axis}</div>
   </div>
 </div>'''
 
@@ -332,7 +382,7 @@ def page_index():
     <div class="hero__body">
       <div class="hero__eyebrow">2027 Ramazan Umresi</div>
       <h1>Bu Ramazan'ı <em>Kâbe'nin yanında</em> geçirin</h1>
-      <p>15 günden 42 güne dört program. Uçak, vize, otel ve rehberlik tek fiyatta; kaç gece Mekke'de, kaç gece Medine'de kalacağınız baştan belli.</p>
+      <p>14 günden 42 güne dört program. Uçak, vize, konaklama ve rehberlik tek fiyatta; gidiş, Medine'ye geçiş ve dönüş tarihleri baştan belli.</p>
       <div class="hero__btns">
         <a class="btn btn--gold" href="#programlar">Programları gör</a>
         <a class="btn btn--line" href="#" data-wa="Merhaba, 2027 Ramazan Umresi hakkında bilgi almak istiyorum.">{WA_SVG} WhatsApp'tan sor</a>
@@ -340,6 +390,13 @@ def page_index():
     </div>
   </div>
 </section>
+<div class="trust"><div class="wrap"><ul>
+  <li>{icon("shield")}<div><b>TÜRSAB {SITE['tursab']}</b>Belgeli acente: {SITE['firma']}</div></li>
+  <li>{icon("years")}<div><b>20 yıla yakın</b>Hac ve umre tecrübesi</div></li>
+  <li>{icon("plane")}<div><b>Tek fiyat</b>Uçak, vize, sigorta, konaklama</div></li>
+  <li>{icon("pin")}<div><b>Bursa ofisi</b>Yüz yüze görüşme imkânı</div></li>
+</ul></div></div>
+
 <section class="sec" id="programlar">
   <div class="wrap">
     <div class="sec-head"><div class="kicker">Programlar</div><h2>Size uyan süreyi seçin</h2>
@@ -348,17 +405,11 @@ def page_index():
   </div>
 </section>
 
-<div class="trust"><div class="wrap"><ul>
-  <li>{icon("shield")}<div><b>TÜRSAB {SITE['tursab']}</b>Belgeli acente: {SITE['firma']}</div></li>
-  <li>{icon("years")}<div><b>20 yıla yakın</b>Hac ve umre tecrübesi</div></li>
-  <li>{icon("plane")}<div><b>Her şey dahil</b>Uçak, vize, sigorta, transfer</div></li>
-  <li>{icon("pin")}<div><b>Bursa ofisi</b>Yüz yüze görüşme imkânı</div></li>
-</ul></div></div>
 
 <section class="sec" id="takvim">
   <div class="wrap">
-    <div class="sec-head"><div class="kicker">Ramazan takvimi</div><h2>Hangi program hangi geceleri kapsıyor?</h2>
-      <p>Her çizgi, o programla Ramazan'ın hangi gecelerinde kutsal topraklarda olacağınızı gösterir. Çizginin altın renkli kısmı, Kadir Gecesi'nin arandığı son on geceye denk gelen günlerdir.</p></div>
+    <div class="sec-head"><div class="kicker">Ramazan takvimi</div><h2>Hangi program Ramazan'ın hangi günlerinde?</h2>
+      <p>Her çizgi bir programın gidişten dönüşe kadar olan günleri. Lacivert kısım Mekke'de, altın kısım Medine'de geçer; arkadaki açık alan Ramazan ayını, koyu alan son on geceyi gösterir.</p></div>
     {calendar(PROGRAMS)}
   </div>
 </section>
@@ -377,8 +428,8 @@ def page_index():
     <div class="sec-head"><div class="kicker">Neden biz</div><h2>Yolculuğun her adımında aynı ekip</h2></div>
     <div class="why">
       <div class="why__item">{icon("shield")}<h3>Belgeli ve adresli</h3><p>{SITE['firma']}, TÜRSAB {SITE['tursab']} numaralı belgeyle çalışır. Bursa'daki ofisimize gelip programı yüz yüze konuşabilirsiniz.</p></div>
-      <div class="why__item">{icon("plane")}<h3>Fiyat baştan net</h3><p>Uçak bileti, vize, sigorta, transferler, yemek ve rehberlik fiyata dahil. Neyin dahil olmadığı da her program sayfasında yazılı.</p></div>
-      <div class="why__item">{icon("users")}<h3>Rehber yanınızda</h3><p>Deneyimli din görevlisi rehberliğinde umrelerinizi yaparsınız. Yolculuk boyunca 7/24 Türkçe destek hattımız açıktır.</p></div>
+      <div class="why__item">{icon("plane")}<h3>Fiyat baştan net</h3><p>Uçak bileti, vize, sigorta, konaklama, transferler, kahvaltı ve akşam yemeği fiyata dahil. Dahil olmayanlar ve iptal koşulları da her program sayfasında yazılı.</p></div>
+      <div class="why__item">{icon("users")}<h3>Rehber yanınızda</h3><p>Deneyimli rehberlerimiz eşliğinde 6 umrenizi yapar, Bedir ve Taif'i ziyaret edersiniz. Umre rehberi kitabı ve yol çantalarınız bizden.</p></div>
     </div>
   </div>
 </section>
@@ -401,22 +452,22 @@ def page_program(p, i):
     exc = "".join(f"<li>{e(x)}</li>" for x in EXCLUDED)
     others = "".join(f'<a class="other" href="{o["slug"]}.html"><b>{e(o["full"])}</b><span>{o["days"]} gün · Mekke {o["mekke"]} · Medine {o["medine"]} · {usd(from_price(o))}\'dan</span></a>'
                      for o in PROGRAMS if o is not p)
-    a, b = p["nights"]
     wa = f'Merhaba, {p["full"]} ({p["days"]} gün) hakkında bilgi almak istiyorum.'
     steps = [
-        ("Kalkış", "Türkiye'deki şehrinizden iç hat bağlantısıyla uçuş"),
-        ("Cidde'ye varış", "Havalimanından Mekke'deki otele transfer"),
-        (f"Mekke · {p['mekke']} gün", "Umreler, teravihler, Taif gezisi"),
-        ("Medine'ye geçiş", "VIP otobüsle yolculuk ve Bedir ziyareti"),
-        (f"Medine · {p['medine']} gün", "Mescid-i Nebevî ve Ravza ziyaretleri"),
-        ("Dönüş", "Medine'den Türkiye'ye uçuş"),
+        (f"Gidiş · {tarih(p['dep'])}", "İstanbul Sabiha Gökçen'den Cidde'ye uçuş. Tüm Türkiye'den iç hat bağlantı imkânı var."),
+        (f"Mekke · {p['mekke']} gün", "Havalimanından otele transfer. Umreler, Mekke ziyaretleri ve Taif gezisi."),
+        (f"Medine'ye geçiş · {tarih(p['move'])}", "Mekke'den Medine'ye transfer, yolda Bedir ziyareti."),
+        (f"Medine · {p['medine']} gün", "Mescid-i Nebevî ve Medine ziyaretleri."),
+        (f"Dönüş · {tarih(p['ret'])}", "Medine'den İstanbul Sabiha Gökçen'e uçuş."),
     ]
+    chips = "".join(f"<li>{e(c)}</li>" for c in p["extra"] + COMMON)
+    notes = "".join(f"<li>{e(x)}</li>" for x in NOTES)
     steps_html = "".join(f"<li><b>{e(t)}</b><span>{e(d)}</span></li>" for t, d in steps)
     faq = [
-        ("Çocuklar için fiyat nedir?", "Çocuk fiyatları yaşa göre değişir: " + ", ".join(f"{a2} {usd(v)}" for a2, v in KIDS) + ". 12 yaş ve üzeri yetişkin fiyatına dahildir."),
-        ("Hangi şehirden uçabilirim?", "Program tüm Türkiye'den iç hat bağlantılıdır. Hangi havalimanından katılacağınızı ön kayıtta yazmanız yeterli."),
+        ("Çocuklar için fiyat nedir?", "Yataksız çocuk fiyatları: " + ", ".join(f"{a2} {usd(v)}" for a2, v in KIDS) + ". Çocuğunuz için ayrı yatak isterseniz programın kişi başı fiyatından 100 USD indirim yapılır."),
+        ("Hangi şehirden uçabilirim?", "Uçuşlar İstanbul Sabiha Gökçen'den Cidde'ye, dönüş Medine'den İstanbul'a. Tüm Türkiye'den iç hat bağlantı imkânı var; şehrinizi ön kayıtta yazmanız yeterli."),
         ("Vize ve sigorta için ne yapmam gerekiyor?", "Umre vizesi ve seyahat sigortası fiyata dahildir, işlemleri biz yürütürüz. Sizden geçerli bir pasaport ve istenen belgeleri isteriz."),
-        ("Ön kayıt bırakınca ne oluyor?", "Ekibimiz sizi arar, sorularınızı cevaplar ve oda ile tarih seçeneklerini anlatır. Kesin kayıt yazılı sözleşme ve ödemeyle tamamlanır."),
+        ("İptal etmek istersem ne olur?", "Vize alındıktan sonraki iptallerde 300 USD, uçak bileti kesildikten sonraki iptallerde 250 USD bilet ceza bedeli alınır. Tüm koşullar bu sayfadaki önemli notlarda yazılı."),
     ]
     faq_html = "".join(f"<details{' open' if k == 0 else ''}><summary>{e(q)}</summary><p>{e(ans)}</p></details>" for k, (q, ans) in enumerate(faq))
     return (head(f"{p['full']} ({p['days']} gün) | 2027 Ramazan Umresi",
@@ -429,11 +480,13 @@ def page_program(p, i):
     <h1>{e(p["full"])}</h1>
     <p>{e(p["desc"])}</p>
     <div class="facts">
+      <div><small>Tarih</small><b>{p["dep"].day} {AY_KISA[p["dep"].month]} – {p["ret"].day} {AY_KISA[p["ret"].month]}</b></div>
       <div><small>Süre</small><b>{p["days"]} gün</b></div>
       <div><small>Mekke</small><b>{p["mekke"]} gün</b></div>
       <div><small>Medine</small><b>{p["medine"]} gün</b></div>
       <div><small>Kişi başı</small><b class="gold">{usd(from_price(p))}'dan</b></div>
     </div>
+    <ul class="chips">{chips}</ul>
     <div class="hero__btns">
       <a class="btn btn--gold" href="#on-kayit">Ön kayıt bırak</a>
       <a class="btn btn--line" href="#" data-wa="{e(wa)}">{WA_SVG} WhatsApp'tan sor</a>
@@ -441,13 +494,13 @@ def page_program(p, i):
   </div>
 </section>
 <nav class="subnav" aria-label="Sayfa içi"><div class="wrap">
-  <a href="#geceler">Geceler</a><a href="#akis">Akış</a><a href="#oteller">Oteller</a><a href="#fiyatlar">Fiyatlar</a><a href="#dahil">Dahil olanlar</a><a href="#sorular">Sorular</a><a href="#on-kayit">Ön kayıt</a>
+  <a href="#tarihler">Tarihler</a><a href="#akis">Akış</a><a href="#oteller">Oteller</a><a href="#fiyatlar">Fiyatlar</a><a href="#dahil">Dahil olanlar ve notlar</a><a href="#sorular">Sorular</a><a href="#on-kayit">Ön kayıt</a>
 </div></nav>
 
-<section class="sec" id="geceler">
+<section class="sec" id="tarihler">
   <div class="wrap">
-    <div class="sec-head"><div class="kicker">Ramazan'ın hangi geceleri</div><h2>{a}. geceden {b}. geceye</h2>
-      <p>{e(p["who"])} için hazırlandı.</p></div>
+    <div class="sec-head"><div class="kicker">Tarihler</div><h2>{tarih(p["dep"])} – {tarih(p["ret"], True)}</h2>
+      <p>{e(p["who"])} için hazırlandı. Medine'ye {tarih(p["move"])} tarihinde geçilir.</p></div>
     {calendar([p])}
   </div>
 </section>
@@ -464,9 +517,9 @@ def page_program(p, i):
     <div class="sec-head"><div class="kicker">Oteller</div><h2>Nerede kalacaksınız?</h2></div>
     <div class="hotels">
       <div class="hcard"><img src="images/otel/hidaya-01-dis-cephe.jpg" alt="Hidaya Towers dış cephe" loading="lazy">
-        <div class="b"><small>Mekke · {p["mekke"]} gün</small><h3>Hidaya Towers</h3><p>Mescid-i Haram'a yürüme mesafesinde, 5 yıldızlı.</p><a class="more" href="konaklama.html">Otelin fotoğrafları →</a></div></div>
+        <div class="b"><small>Mekke · {p["mekke"]} gün</small><h3>{HOTEL_MEKKE["name"]}</h3><p>{e(HOTEL_MEKKE["line"])}.</p><a class="more" href="konaklama.html">Otelin fotoğrafları →</a></div></div>
       <div class="hcard"><img src="images/genel/nabawi-night.jpg" alt="Mescid-i Nebevî, Medine" loading="lazy">
-        <div class="b"><small>Medine · {p["medine"]} gün</small><h3>5 yıldızlı otel</h3><p>Mescid-i Nebevî'ye yakın konumda. Otelin adı ve fotoğrafları kesinleşince burada yer alacak.</p></div></div>
+        <div class="b"><small>Medine · {p["medine"]} gün</small><h3>{HOTEL_MEDINE["name"]}</h3><p>{e(HOTEL_MEDINE["line"])}.</p></div></div>
     </div>
   </div>
 </section>
@@ -474,10 +527,10 @@ def page_program(p, i):
 <section class="sec sec--cream" id="fiyatlar">
   <div class="wrap">
     <div class="sec-head"><div class="kicker">Fiyatlar</div><h2>Kişi başı fiyatlar (USD)</h2>
-      <p>Fiyat odadaki kişi sayısına göre değişir. Uçak, vize, sigorta ve transferler fiyata dahildir.</p></div>
+      <p>Fiyat odadaki kişi sayısına göre değişir. Uçak, vize, sigorta, konaklama ve transferler fiyata dahildir.</p></div>
     <div class="prices">
       <table class="ptable"><thead><tr><th>Oda</th><th style="text-align:right">Kişi başı</th></tr></thead><tbody>{rows}</tbody></table>
-      <div class="pbox"><h3>Çocuklar</h3><ul>{kids}</ul><p>12 yaş ve üzeri yetişkin fiyatına dahildir. Ödeme takvimi ve iptal koşulları kesin kayıtta yazılı sözleşmeyle paylaşılır.</p></div>
+      <div class="pbox"><h3>Çocuklar (yataksız)</h3><ul>{kids}</ul><p>{e(KIDS_NOTE)} 12 yaş ve üzeri için yetişkin fiyatı geçerlidir.</p></div>
     </div>
   </div>
 </section>
@@ -486,7 +539,8 @@ def page_program(p, i):
   <div class="wrap">
     <div class="incl">
       <div><h3>Fiyata dahil olanlar</h3><ul>{inc}</ul></div>
-      <div class="no"><h3>Dahil olmayanlar</h3><ul>{exc}</ul></div>
+      <div class="no"><h3>Dahil olmayanlar</h3><ul>{exc}</ul>
+        <h3 style="margin-top:28px">Önemli notlar</h3><ul class="notes">{notes}</ul></div>
     </div>
   </div>
 </section>
@@ -511,25 +565,26 @@ def page_program(p, i):
 
 
 def page_konaklama():
-    return (head("Konaklama | Hidaya Towers ve Medine otelimiz", "2027 Ramazan Umresi programlarında Mekke'de Hidaya Towers'ta konaklıyoruz. Otelin kendi çektiğimiz fotoğrafları.", "konaklama.html")
+    return (head("Konaklama | Hidaya Towers ve Medine otelimiz", "2027 Ramazan Umresi programlarında Mekke'de servisli Hidaya Towers'ta, Medine'de Merkeziye bölgesinde konaklıyoruz.", "konaklama.html")
             + header("konaklama") + f'''
 <main>
-<section class="pagehead"><div class="wrap"><h1>Konaklama</h1><p>Mekke'de Hidaya Towers'ta, Medine'de Mescid-i Nebevî'ye yakın 5 yıldızlı bir otelde kalıyoruz.</p></div></section>
+<section class="pagehead"><div class="wrap"><h1>Konaklama</h1><p>Mekke'de servisli Hidaya Towers'ta, Medine'de Mescid-i Nebevî'ye yürüme mesafesindeki Merkeziye bölgesinde kalıyoruz.</p></div></section>
 <section class="sec">
   <div class="wrap">
     <div class="sec-head"><div class="kicker">Mekke</div><h2>Hidaya Towers</h2>
-      <p>Mescid-i Haram'a yürüme mesafesinde, 5 yıldızlı. Fotoğrafların hepsini otelde kendimiz çektik.</p></div>
+      <p>Servisli otel; Maskuta durağı, Zemzem Tower arkası. Fotoğrafların hepsini otelde kendimiz çektik.</p></div>
     {gallery(HOTEL_PHOTOS)}
   </div>
 </section>
 <section class="sec sec--cream">
   <div class="wrap two">
-    <div><div class="kicker">Medine</div><h2 style="font-size:2.2rem;margin-bottom:10px">5 yıldızlı otel</h2>
-      <p style="color:var(--muted)">Mescid-i Nebevî'ye yakın konumda. Otelin adı ve fotoğrafları kesinleşince bu sayfada yer alacak.</p></div>
+    <div><div class="kicker">Medine</div><h2 style="font-size:2.2rem;margin-bottom:10px">Merkeziye bölgesi</h2>
+      <p style="color:var(--muted)">Medine otelimiz Mescid-i Nebevî'nin çevresindeki Merkeziye bölgesinde, yaklaşık 350 metre yürüme mesafesinde.</p></div>
     <div class="facts-box"><dl>
       <dt>Oda tipleri</dt><dd>2, 3 ve 4 kişilik</dd>
-      <dt>Yemek</dt><dd>Türk aşçılarla yemek hizmeti</dd>
-      <dt>Transfer</dt><dd>Havalimanı ve Mekke – Medine arası dahil</dd>
+      <dt>Yemek</dt><dd>Sabah kahvaltısı ve akşam yemeği</dd>
+      <dt>Transfer</dt><dd>Havalimanı – otel ve Mekke – Medine arası dahil</dd>
+      <dt>Mekke servis</dt><dd>Otelden Harem'e servis, Maskuta durağı</dd>
     </dl></div>
   </div>
 </section>
@@ -573,12 +628,13 @@ def page_hakkimizda():
 SSS = [
     ("Nasıl kayıt olurum?", "Sitedeki ön kayıt formunu doldurun ya da WhatsApp'tan yazın. Sizi arayıp programı, odaları ve gerekli belgeleri anlatırız. Kesin kayıt yazılı sözleşme ve ödemeyle tamamlanır."),
     ("Ön kayıt beni bağlar mı?", "Hayır. Ön kayıt yalnızca sizi aramamız için bir talep. Karar vermeden önce bütün sorularınızı sorabilirsiniz."),
-    ("Programlar hangi tarihlerde?", "Ramazan 2027'nin yaklaşık 8 Şubat – 8 Mart arasında olması bekleniyor. Her programın Ramazan'ın hangi gecelerini kapsadığı ana sayfadaki takvimde görünüyor. Kesin uçuş tarihlerini açıklandığında hem sitede hem WhatsApp'tan duyuruyoruz."),
-    ("Fiyata neler dahil?", "Tüm Türkiye'den iç hat bağlantılı uçak bileti, vize, seyahat sigortası, otel, havalimanı ve şehirler arası transferler, yemek ve rehberlik. Kişisel harcamalar ve pasaport ücreti dahil değildir."),
-    ("Hangi otellerde kalacağız?", "Mekke'de Mescid-i Haram'a yürüme mesafesindeki Hidaya Towers'ta, Medine'de Mescid-i Nebevî'ye yakın 5 yıldızlı bir otelde kalıyoruz."),
+    ("Programlar hangi tarihlerde?", "Ramazan Başı 5 – 18 Şubat, Ramazan Sonu 24 Şubat – 15 Mart, iki Tam Ramazan programı 5 Şubat – 18 Mart 2027 tarihleri arasında. Gidişler İstanbul Sabiha Gökçen'den Cidde'ye, dönüşler Medine'den İstanbul'a."),
+    ("Fiyata neler dahil?", "Uçak bileti, umre vizesi, Diyanet kartı ve seyahat sigortası, konaklama, transferler, Mekke ve Medine ziyaretleri, 6 umre, kahvaltı ve akşam yemeği, rehberlik, umre rehberi kitabı, yol çantaları ve 5 litre zemzem. Kişisel harcamalar, otel ekstraları ve yurt dışı çıkış harcı dahil değildir."),
+    ("Hangi otellerde kalacağız?", "Mekke'de servisli Hidaya Towers'ta (Maskuta durağı, Zemzem Tower arkası), Medine'de Mescid-i Nebevî'ye yaklaşık 350 metre mesafedeki Merkeziye bölgesinde kalıyoruz."),
     ("Odada kaç kişi kalıyor?", "2, 3 ve 4 kişilik oda seçenekleri var. Odadaki kişi sayısı arttıkça kişi başı fiyat düşer."),
-    ("Çocuklar için fiyat nedir?", "Çocuk fiyatları yaşa göre değişir: " + ", ".join(f"{a} {usd(v)}" for a, v in KIDS) + ". 12 yaş ve üzeri yetişkin fiyatına dahildir."),
-    ("Bursa dışından katılabilir miyim?", "Evet. Programlar tüm Türkiye'den iç hat bağlantılıdır; hangi havalimanından katılacağınızı bize söylemeniz yeterli."),
+    ("Çocuklar için fiyat nedir?", "Yataksız çocuk fiyatları: " + ", ".join(f"{a} {usd(v)}" for a, v in KIDS) + ". " + KIDS_NOTE),
+    ("İptal etmek istersem ne olur?", "Vize alındıktan sonraki iptallerde 300 USD masraf bedeli, uçak bileti kesildikten sonraki iptallerde 250 USD bilet ceza bedeli alınır. Dönüş tarihinden önce dönmek isteyen yolcularımızın bilet ve transfer ücretleri kendilerine aittir."),
+    ("Bursa dışından katılabilir miyim?", "Evet. Uçuşlar İstanbul'dan; tüm Türkiye'den iç hat bağlantı imkânı var. Hangi şehirden katılacağınızı bize söylemeniz yeterli."),
     ("Yaşlı veya yürüme güçlüğü olan yakınım katılabilir mi?", "Katılabilir. Ön kayıtta not olarak yazarsanız oda ve transfer planını buna göre yaparız."),
     ("Firmanızın belgesi var mı?", f"Organizasyon, TÜRSAB {SITE['tursab']} numaralı belgeyle çalışan {SITE['firma']} tarafından yapılır. Bursa'daki ofisimize gelip yüz yüze görüşebilirsiniz."),
 ]
