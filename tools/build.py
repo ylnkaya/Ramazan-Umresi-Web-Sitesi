@@ -8,6 +8,7 @@ verisini düzenleyip betiği tekrar çalıştırın. Üretilen .html dosyaların
 elle düzenlemeyin; bir sonraki çalıştırmada üzerine yazılır.
 """
 import datetime as dt
+import hashlib
 import html
 import os
 
@@ -144,6 +145,12 @@ HOTEL_PHOTOS = [
 e = html.escape
 
 
+def ver(path):
+    """Dosya içeriğinden kısa sürüm kodu; dosya değişince tarayıcı eski kopyayı kullanmaz."""
+    with open(os.path.join(ROOT, path), "rb") as f:
+        return hashlib.md5(f.read()).hexdigest()[:8]
+
+
 def usd(n):
     return "$" + f"{n:,}".replace(",", ".")
 
@@ -212,7 +219,7 @@ def head(title, desc, path, og_img="images/genel/og-kapak.jpg", preload=None):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v={ver("assets/site.css")}">
 </head>
 <body>
 '''
@@ -264,7 +271,7 @@ def footer(wa_text="Merhaba, Ramazan Umresi programları hakkında bilgi almak i
   <a class="btn btn--gold" href="tel:{SITE['wa_tel']}">{icon("phone", "ico")} Ara</a>
 </div>
 <a class="fab" href="#" data-wa="{e(wa_text)}" aria-label="WhatsApp ile yazın"><span style="color:#fff">{WA_SVG}</span></a>
-<script src="assets/site.js"></script>
+<script src="assets/site.js?v={ver("assets/site.js")}"></script>
 </body>
 </html>
 '''
