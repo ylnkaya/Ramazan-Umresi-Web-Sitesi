@@ -280,12 +280,16 @@ def footer(wa_text="Merhaba, Ramazan Umresi programları hakkında bilgi almak i
 '''
 
 
+def plabel(p):
+    return f'Program {p["no"]} · {p["name"]} · {p["days"]} gün (Mekke {p["mekke"]} + Medine {p["medine"]})'
+
+
 def form(program=None, title="Ön kayıt bırakın", sub="Bilgilerinizi bırakın, ekibimiz sizi arayıp programı ve kayıt adımlarını anlatsın."):
     if program:
         prog_field = ""
-        attr = f' data-program="{e(program["full"])}"'
+        attr = f' data-program="{e(plabel(program))}"'
     else:
-        opts = "".join(f'<option value="{e(p["full"])}" data-slug="{p["slug"]}">{e(p["full"])} · {p["days"]} gün</option>' for p in PROGRAMS)
+        opts = "".join(f'<option value="{e(plabel(p))}" data-slug="{p["slug"]}">{e(plabel(p))}</option>' for p in PROGRAMS)
         prog_field = f'''<div class="f"><label for="f-prog">Program *</label>
         <select id="f-prog" name="program" required><option value="">Seçiniz</option>{opts}<option value="Henüz karar vermedim">Henüz karar vermedim</option></select></div>'''
         attr = ""
