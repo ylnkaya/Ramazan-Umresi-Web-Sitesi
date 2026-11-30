@@ -70,14 +70,9 @@
       <p>Kadir Gecesi&#x27;ni Harem&#x27;de ihya etmek isteyenler için hazırlandı.</p></div>
     <div class="cal">
   <div class="cal__grid">
-    <div class="cal__axis-pad"></div><div class="cal__axis" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span><span>28</span><span>29</span><span>30</span></div>
-    <div class="cal__row-name">Ramazan Sonu<small>20 gün</small></div><div class="cal__track" aria-label="Ramazan Sonu Programı: Ramazan'ın 11. – 30. geceleri"><span class="cal__kadir"></span><span class="cal__bar" style="grid-column:11/31"></span></div>
+    <div class="cal__axis-pad"></div><div class="cal__axis" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span><span>28</span><span>29</span><span>30</span><em class="cal__kadir-label">Son on gece<span> · Kadir Gecesi</span></em></div>
+    <div class="cal__row-name">Program 2 · Ramazan Sonu<small>Ramazan'ın 11–30. geceleri</small></div><div class="cal__track" role="img" aria-label="Ramazan Sonu Programı: Ramazan'ın 11. – 30. geceleri"><span class="cal__kadir"></span><span class="cal__bar" style="grid-column:11/21"></span><span class="cal__bar cal__bar--kadir" style="grid-column:21/31"></span></div>
   </div>
-  <div class="cal__legend">
-    <span><i style="background:var(--navy)"></i>Programın kapsadığı geceler</span>
-    <span><i style="background:var(--gold-soft);border:1.5px dashed var(--gold2)"></i>Son on gece (Kadir Gecesi aranır)</span>
-  </div>
-  <p class="note" style="margin-top:10px">Ramazan 2027'nin yaklaşık 8 Şubat – 8 Mart arasında olması bekleniyor. Kesin uçuş tarihleri açıklanınca bu takvim güncellenecek.</p>
 </div>
   </div>
 </section>
@@ -145,9 +140,9 @@
     <div class="f"><label for="oda-program-ramazan-sonu">Oda</label><select id="oda-program-ramazan-sonu" name="oda">
       <option>2 kişilik oda</option><option>3 kişilik oda</option><option>4 kişilik oda</option><option>Henüz karar vermedim</option></select></div>
   </div>
-  <div class="f"><label for="sehir-program-ramazan-sonu">Şehriniz</label><input id="sehir-program-ramazan-sonu" name="sehir" autocomplete="address-level2"></div>
+  <div class="f"><label for="sehir-program-ramazan-sonu">Şehriniz</label><div class="city"><input id="sehir-program-ramazan-sonu" name="sehir" autocomplete="off" placeholder="İlk harfleri yazın, listeden seçin" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sehir-program-ramazan-sonu-list"><ul class="city__list" id="sehir-program-ramazan-sonu-list" role="listbox" hidden></ul></div></div>
   <div class="f"><label for="not-program-ramazan-sonu">Notunuz</label><textarea id="not-program-ramazan-sonu" name="not" placeholder="Çocuk, tekerlekli sandalye, özel istek gibi bilmemiz gerekenler"></textarea></div>
-  <label class="f-check"><input type="checkbox" name="onay"> <span>Bu bilgilerin yalnızca bana dönüş yapılması için kullanılmasını kabul ediyorum.</span></label>
+  <label class="f-check"><input type="checkbox" name="onay"> <span>Bu bilgilerin yalnızca bana dönüş yapılması için kullanılmasını kabul ediyorum. Bilgilerim WhatsApp mesajıyla birlikte firmanın e-posta adresine de iletilir.</span></label>
   <button class="btn btn--gold" type="submit"><svg width="22" height="22" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.4c-2.1 0-4.1-.6-5.9-1.7l-.4-.3-3.8 1.2 1.2-3.7-.3-.4c-1.2-1.8-1.8-3.8-1.8-5.9C5 9.9 9.9 5.1 16 5.1s11 4.8 11 10.7-4.9 10.6-11 10.6zm6-7.9c-.3-.2-2-1-2.3-1.1-.3-.1-.5-.2-.8.2-.2.3-.9 1.1-1.1 1.3-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.7-1.7-1-.9-1.7-2-1.9-2.3-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-1-2.5c-.3-.7-.5-.6-.8-.6h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.3 1.4 3.5c.2.2 2.4 3.7 5.9 5.1 2.9 1.1 3.5.9 4.1.8.6-.1 2-.8 2.3-1.6.3-.8.3-1.5.2-1.6-.1-.2-.3-.3-.6-.4z"/></svg> WhatsApp ile gönder</button>
   <div class="f-msg" role="alert"></div>
   <div class="f-ok">Mesajınız WhatsApp'ta hazırlandı, göndermeniz yeterli. Pencere açılmadıysa <a href="#" target="_blank" rel="noopener"><u>buraya dokunun</u></a>.</div>
