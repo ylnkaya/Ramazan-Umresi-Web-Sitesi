@@ -3,7 +3,7 @@
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
   --navy:#1A2744;--navy2:#0F1A33;--navy3:#0A1226;
-  --gold:#C9A860;--gold2:#A8873A;--gold-soft:rgba(201,168,96,.14);
+  --gold:#C9A860;--gold2:#82662A;--gold-soft:rgba(201,168,96,.14);
   --cream:#F7F3EC;--cream2:#EDE6D9;--paper:#FFFDF9;
   --text:#2A2418;--muted:#5E5547;--line:#E4DBCB;
   --wa:#1FA855;
