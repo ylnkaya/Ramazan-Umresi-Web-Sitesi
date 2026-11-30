@@ -48,7 +48,7 @@ KIDS = [("0–2 yaş", 550), ("3–5 yaş", 900), ("6–11 yaş", 1050)]
 
 PROGRAMS = [
     {
-        "slug": "program-ramazan-basi", "no": "01", "name": "Ramazan Başı", "full": "Ramazan Başı Programı",
+        "slug": "program-ramazan-basi", "no": "1", "name": "Ramazan Başı", "full": "Ramazan Başı Programı",
         "days": 15, "mekke": 11, "medine": 4, "nights": (1, 15),
         "rooms": [(2, 1450), (3, 1350), (4, 1300)],
         "short": "Ramazan'ın ilk yarısı, teravihler Mescid-i Haram'da.",
@@ -57,7 +57,7 @@ PROGRAMS = [
         "who": "İzin süresi kısıtlı olanlar ve Ramazan'ın başını kutsal topraklarda geçirmek isteyenler",
     },
     {
-        "slug": "program-ramazan-sonu", "no": "02", "name": "Ramazan Sonu", "full": "Ramazan Sonu Programı",
+        "slug": "program-ramazan-sonu", "no": "2", "name": "Ramazan Sonu", "full": "Ramazan Sonu Programı",
         "days": 20, "mekke": 16, "medine": 4, "nights": (11, 30),
         "rooms": [(2, 1650), (3, 1550), (4, 1450)],
         "short": "Son 20 gün; Kadir Gecesi Mescid-i Haram'da.",
@@ -66,7 +66,7 @@ PROGRAMS = [
         "who": "Kadir Gecesi'ni Harem'de ihya etmek isteyenler",
     },
     {
-        "slug": "program-tam-ramazan-a", "no": "03", "name": "Tam Ramazan", "full": "Tam Ramazan — Mekke Ağırlıklı",
+        "slug": "program-tam-ramazan-a", "no": "3", "name": "Tam Ramazan", "full": "Tam Ramazan — Mekke Ağırlıklı",
         "tag": "Mekke ağırlıklı",
         "days": 42, "mekke": 38, "medine": 4, "nights": (1, 30),
         "rooms": [(2, 1950), (3, 1800), (4, 1650)],
@@ -76,7 +76,7 @@ PROGRAMS = [
         "who": "Ramazan'ın her gecesini Harem'de geçirmek isteyenler",
     },
     {
-        "slug": "program-tam-ramazan-b", "no": "04", "name": "Tam Ramazan", "full": "Tam Ramazan — Medine Ağırlıklı",
+        "slug": "program-tam-ramazan-b", "no": "4", "name": "Tam Ramazan", "full": "Tam Ramazan — Medine Ağırlıklı",
         "tag": "Medine ağırlıklı",
         "days": 42, "mekke": 33, "medine": 9, "nights": (1, 30),
         "rooms": [(2, 2250), (3, 2050), (4, 1850)],
@@ -255,9 +255,9 @@ def form(program=None, title="Ön kayıt bırakın", sub="Bilgilerinizi bırakı
     <div class="f"><label for="oda-{pid}">Oda</label><select id="oda-{pid}" name="oda">
       <option>2 kişilik oda</option><option>3 kişilik oda</option><option>4 kişilik oda</option><option>Henüz karar vermedim</option></select></div>
   </div>
-  <div class="f"><label for="sehir-{pid}">Şehriniz</label><input id="sehir-{pid}" name="sehir" autocomplete="address-level2"></div>
+  <div class="f"><label for="sehir-{pid}">Şehriniz</label><div class="city"><input id="sehir-{pid}" name="sehir" autocomplete="off" placeholder="İlk harfleri yazın, listeden seçin" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sehir-{pid}-list"><ul class="city__list" id="sehir-{pid}-list" role="listbox" hidden></ul></div></div>
   <div class="f"><label for="not-{pid}">Notunuz</label><textarea id="not-{pid}" name="not" placeholder="Çocuk, tekerlekli sandalye, özel istek gibi bilmemiz gerekenler"></textarea></div>
-  <label class="f-check"><input type="checkbox" name="onay"> <span>Bu bilgilerin yalnızca bana dönüş yapılması için kullanılmasını kabul ediyorum.</span></label>
+  <label class="f-check"><input type="checkbox" name="onay"> <span>Bu bilgilerin yalnızca bana dönüş yapılması için kullanılmasını kabul ediyorum. Bilgilerim WhatsApp mesajıyla birlikte firmanın e-posta adresine de iletilir.</span></label>
   <button class="btn btn--gold" type="submit">{WA_SVG} WhatsApp ile gönder</button>
   <div class="f-msg" role="alert"></div>
   <div class="f-ok">Mesajınız WhatsApp'ta hazırlandı, göndermeniz yeterli. Pencere açılmadıysa <a href="#" target="_blank" rel="noopener"><u>buraya dokunun</u></a>.</div>
@@ -270,29 +270,25 @@ def calendar(progs):
     rows = ""
     for p in progs:
         a, b = p["nights"]
-        sub = p.get("tag", f'{p["days"]} gün')
-        rows += (f'<div class="cal__row-name">{e(p["name"])}<small>{e(sub)}</small></div>'
-                 f'<div class="cal__track" aria-label="{e(p["full"])}: Ramazan\'ın {a}. – {b}. geceleri">'
-                 f'<span class="cal__kadir"></span><span class="cal__bar" style="grid-column:{a}/{b + 1}"></span></div>')
+        bars = f'<span class="cal__bar" style="grid-column:{a}/{min(b, 20) + 1}"></span>' if a <= 20 else ""
+        if b >= 21:
+            bars += f'<span class="cal__bar cal__bar--kadir" style="grid-column:{max(a, 21)}/{b + 1}"></span>'
+        rows += (f'<div class="cal__row-name">Program {p["no"]} · {e(p["name"])}<small>Ramazan\'ın {a}–{b}. geceleri</small></div>'
+                 f'<div class="cal__track" role="img" aria-label="{e(p["full"])}: Ramazan\'ın {a}. – {b}. geceleri">'
+                 f'<span class="cal__kadir"></span>{bars}</div>')
     return f'''<div class="cal">
   <div class="cal__grid">
-    <div class="cal__axis-pad"></div><div class="cal__axis" aria-hidden="true">{axis}</div>
+    <div class="cal__axis-pad"></div><div class="cal__axis" aria-hidden="true">{axis}<em class="cal__kadir-label">Son on gece<span> · Kadir Gecesi</span></em></div>
     {rows}
   </div>
-  <div class="cal__legend">
-    <span><i style="background:var(--navy)"></i>Programın kapsadığı geceler</span>
-    <span><i style="background:var(--gold-soft);border:1.5px dashed var(--gold2)"></i>Son on gece (Kadir Gecesi aranır)</span>
-  </div>
-  <p class="note" style="margin-top:10px">Ramazan 2027'nin yaklaşık 8 Şubat – 8 Mart arasında olması bekleniyor. Kesin uçuş tarihleri açıklanınca bu takvim güncellenecek.</p>
 </div>'''
 
 
 def card(p):
     a, b = p["mekke"], p["medine"]
     pct = round(a * 100 / (a + b))
-    sub = p.get("tag") or p["short"]
     return f'''<a class="card" href="{p["slug"]}.html">
-  <div class="card__top"><div class="card__no">PROGRAM {p["no"]} · {p["days"]} GÜN</div><h3>{e(p["name"])}</h3><div class="card__sub">{e(sub)}</div></div>
+  <div class="card__top"><div class="card__no">PROGRAM {p["no"]} · {p["days"]} GÜN</div><h3>{e(p["name"])}</h3></div>
   <div class="card__body">
     <div class="split" aria-hidden="true"><i class="mk" style="width:{pct}%"></i><i class="md" style="width:{100 - pct}%"></i></div>
     <div class="split-l"><span>Mekke {a} gün</span><span>Medine {b} gün</span></div>
@@ -344,13 +340,6 @@ def page_index():
     </div>
   </div>
 </section>
-<div class="trust"><div class="wrap"><ul>
-  <li>{icon("shield")}<div><b>TÜRSAB {SITE['tursab']}</b>Belgeli acente: {SITE['firma']}</div></li>
-  <li>{icon("years")}<div><b>20 yıla yakın</b>Hac ve umre tecrübesi</div></li>
-  <li>{icon("plane")}<div><b>Her şey dahil</b>Uçak, vize, sigorta, transfer</div></li>
-  <li>{icon("pin")}<div><b>Bursa ofisi</b>Yüz yüze görüşme imkânı</div></li>
-</ul></div></div>
-
 <section class="sec" id="programlar">
   <div class="wrap">
     <div class="sec-head"><div class="kicker">Programlar</div><h2>Size uyan süreyi seçin</h2>
@@ -359,15 +348,22 @@ def page_index():
   </div>
 </section>
 
-<section class="sec sec--cream" id="takvim">
+<div class="trust"><div class="wrap"><ul>
+  <li>{icon("shield")}<div><b>TÜRSAB {SITE['tursab']}</b>Belgeli acente: {SITE['firma']}</div></li>
+  <li>{icon("years")}<div><b>20 yıla yakın</b>Hac ve umre tecrübesi</div></li>
+  <li>{icon("plane")}<div><b>Her şey dahil</b>Uçak, vize, sigorta, transfer</div></li>
+  <li>{icon("pin")}<div><b>Bursa ofisi</b>Yüz yüze görüşme imkânı</div></li>
+</ul></div></div>
+
+<section class="sec" id="takvim">
   <div class="wrap">
     <div class="sec-head"><div class="kicker">Ramazan takvimi</div><h2>Hangi program hangi geceleri kapsıyor?</h2>
-      <p>Ramazan'ın 30 gecesi soldan sağa. Koyu çizgi programın orada olduğunuz geceleri, altın alan Kadir Gecesi'nin arandığı son on geceyi gösterir.</p></div>
+      <p>Her çizgi, o programla Ramazan'ın hangi gecelerinde kutsal topraklarda olacağınızı gösterir. Çizginin altın renkli kısmı, Kadir Gecesi'nin arandığı son on geceye denk gelen günlerdir.</p></div>
     {calendar(PROGRAMS)}
   </div>
 </section>
 
-<section class="sec" id="konaklama">
+<section class="sec sec--cream" id="konaklama">
   <div class="wrap">
     <div class="sec-head"><div class="kicker">Konaklama</div><h2>Mekke'de Hidaya Towers</h2>
       <p>Bu fotoğrafları otelde kendimiz çektik; odaları ve ortak alanları gördüğünüz gibi bulacaksınız.</p></div>
@@ -376,7 +372,7 @@ def page_index():
   </div>
 </section>
 
-<section class="sec sec--cream">
+<section class="sec sec--navy">
   <div class="wrap">
     <div class="sec-head"><div class="kicker">Neden biz</div><h2>Yolculuğun her adımında aynı ekip</h2></div>
     <div class="why">

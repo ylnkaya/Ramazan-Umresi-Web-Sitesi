@@ -1,7 +1,50 @@
 /* Ramazan Umre Turları — ortak davranışlar */
 (function () {
   var WA = '905404454443';
+  /* Ön kayıtların e-posta kopyası (FormSubmit, ücretsiz). İlk gönderimde bu adrese bir onay e-postası gelir; onaylandıktan sonra kayıtlar e-postaya da düşer. */
+  var MAIL = 'https://formsubmit.co/ajax/ramazanumreturlari@hotmail.com';
   function waUrl(text) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text); }
+
+  /* Şehir alanı: yazdıkça 81 il önerilir */
+  var ILLER = ['Adana','Adıyaman','Afyonkarahisar','Ağrı','Aksaray','Amasya','Ankara','Antalya','Ardahan','Artvin','Aydın','Balıkesir','Bartın','Batman','Bayburt','Bilecik','Bingöl','Bitlis','Bolu','Burdur','Bursa','Çanakkale','Çankırı','Çorum','Denizli','Diyarbakır','Düzce','Edirne','Elazığ','Erzincan','Erzurum','Eskişehir','Gaziantep','Giresun','Gümüşhane','Hakkari','Hatay','Iğdır','Isparta','İstanbul','İzmir','Kahramanmaraş','Karabük','Karaman','Kars','Kastamonu','Kayseri','Kilis','Kırıkkale','Kırklareli','Kırşehir','Kocaeli','Konya','Kütahya','Malatya','Manisa','Mardin','Mersin','Muğla','Muş','Nevşehir','Niğde','Ordu','Osmaniye','Rize','Sakarya','Samsun','Siirt','Sinop','Sivas','Şanlıurfa','Şırnak','Tekirdağ','Tokat','Trabzon','Tunceli','Uşak','Van','Yalova','Yozgat','Zonguldak','Yurt dışı'];
+  var low = function (t) { return t.toLocaleLowerCase('tr-TR').trim(); };
+  document.querySelectorAll('.city').forEach(function (box) {
+    var inp = box.querySelector('input'), list = box.querySelector('ul'), hits = [], at = -1;
+    function close() { list.hidden = true; inp.setAttribute('aria-expanded', 'false'); at = -1; }
+    function pick(name) { inp.value = name; close(); }
+    function mark() { list.querySelectorAll('li').forEach(function (li, i) { li.setAttribute('aria-selected', i === at); if (i === at) li.scrollIntoView({ block: 'nearest' }); }); }
+    function render() {
+      var q = low(inp.value);
+      if (!q) { close(); return; }
+      var starts = ILLER.filter(function (c) { return low(c).indexOf(q) === 0; });
+      var inside = ILLER.filter(function (c) { return low(c).indexOf(q) > 0; });
+      hits = starts.concat(inside).slice(0, 8);
+      if (!hits.length || (hits.length === 1 && low(hits[0]) === q)) { close(); return; }
+      list.innerHTML = '';
+      hits.forEach(function (c) {
+        var li = document.createElement('li'), k = low(c).indexOf(q);
+        li.setAttribute('role', 'option');
+        li.innerHTML = c.slice(0, k) + '<mark>' + c.slice(k, k + q.length) + '</mark>' + c.slice(k + q.length);
+        li.addEventListener('mousedown', function (ev) { ev.preventDefault(); pick(c); });
+        list.appendChild(li);
+      });
+      at = -1; list.hidden = false; inp.setAttribute('aria-expanded', 'true');
+    }
+    inp.addEventListener('input', render);
+    inp.addEventListener('focus', render);
+    inp.addEventListener('blur', function () {
+      var exact = ILLER.filter(function (c) { return low(c) === low(inp.value); })[0];
+      if (exact) inp.value = exact;
+      close();
+    });
+    inp.addEventListener('keydown', function (ev) {
+      if (list.hidden) return;
+      if (ev.key === 'ArrowDown') { at = Math.min(at + 1, hits.length - 1); mark(); ev.preventDefault(); }
+      else if (ev.key === 'ArrowUp') { at = Math.max(at - 1, 0); mark(); ev.preventDefault(); }
+      else if (ev.key === 'Enter') { ev.preventDefault(); pick(hits[at < 0 ? 0 : at]); }
+      else if (ev.key === 'Escape') close();
+    });
+  });
 
   /* Mobil menü */
   var burger = document.querySelector('.burger'), mnav = document.querySelector('.mnav');
@@ -86,6 +129,20 @@
       ok.querySelector('a').href = url;
       ok.classList.add('show');
       window.open(url, '_blank', 'noopener');
+      /* Aynı bilgiler arka planda e-postaya da gider; başarısız olursa WhatsApp akışı etkilenmez */
+      try {
+        fetch(MAIL, {
+          method: 'POST', keepalive: true,
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            _subject: 'Yeni ön kayıt: ' + val('ad') + ' · ' + program,
+            _template: 'table', _captcha: 'false',
+            'Ad Soyad': val('ad'), 'Telefon': val('tel'), 'Şehir': val('sehir') || '-',
+            'Program': program, 'Kişi sayısı': val('kisi'), 'Oda': val('oda'), 'Not': val('not') || '-',
+            'Sayfa': location.href
+          })
+        }).catch(function () {});
+      } catch (err) {}
     });
   });
 })();
