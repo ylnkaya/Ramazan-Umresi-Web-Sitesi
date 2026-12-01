@@ -381,3 +381,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.15;color:var(--n
 .rv__more b{color:#fff;font-family:var(--serif);font-size:1.5rem;font-weight:500}
 .rv__more span:last-child{color:var(--gold)}
 @media(max-width:560px){.rv__nav{display:none}.rv__card{flex-basis:82%}}
+/* Fiyat karşılaştırma tablosu */
+.ctable th:not(:first-child),.ctable td:not(:first-child){text-align:right;white-space:nowrap}
+.ctable td:not(:first-child){font-family:var(--serif);font-size:1.35rem;font-weight:600;color:var(--navy2)}
+@media(max-width:640px){.ctable th,.ctable td{padding:12px 8px}.ctable th{font-size:.7rem;letter-spacing:.04em}.ctable td:not(:first-child){font-size:1.05rem}.ctable td:first-child{font-size:.92rem}.ctable small{font-size:.76rem}}
