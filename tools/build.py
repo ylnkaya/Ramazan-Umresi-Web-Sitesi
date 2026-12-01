@@ -30,6 +30,7 @@ SITE = {
     "adres": "Aktarhüssam Mah. Fevzi Çakmak Cad. Grup Apt. No:35 D:5, Osmangazi / Bursa",
     "maps": "https://www.google.com/maps/search/?api=1&query=Aktarh%C3%BCssam+Mah.+Fevzi+%C3%87akmak+Cad.+No%3A35+Osmangazi+Bursa",
     "saat": "Hafta içi 09:00 – 18:00",
+    "gmaps": "https://www.google.com/maps?cid=3019149046090877909",  # Yeşil Turizm Google profili
 }
 
 # Bilgiler Yeşil Turizm'in 2027 Ramazan umresi broşürlerinden alınmıştır.
@@ -407,7 +408,7 @@ def ld_agency():
         "contactPoint": {"@type": "ContactPoint", "telephone": SITE["wa_tel"], "contactType": "customer service", "availableLanguage": "Turkish"},
         "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "TouristTrip", "name": p["full"], "url": SITE["url"] + p["slug"] + ".html"},
                         "price": from_price(p), "priceCurrency": "USD"} for p in PROGRAMS],
-        "parentOrganization": {"@type": "Organization", "name": SITE["firma"]},
+        "parentOrganization": {"@type": "TravelAgency", "name": SITE["firma"], "sameAs": [SITE["gmaps"]]},
         "address": {"@type": "PostalAddress", "streetAddress": "Aktarhüssam Mah. Fevzi Çakmak Cad. Grup Apt. No:35 D:5",
                     "addressLocality": "Osmangazi", "addressRegion": "Bursa", "addressCountry": "TR"},
         "identifier": [{"@type": "PropertyValue", "propertyID": "TÜRSAB", "value": SITE["tursab"]},
