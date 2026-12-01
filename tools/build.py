@@ -259,7 +259,6 @@ def footer(wa_text="Merhaba, Ramazan Umresi programları hakkında bilgi almak i
         <li><a href="sss.html">Sık Sorulanlar</a></li><li><a href="iletisim.html">İletişim</a></li></ul></div>
       <div><h4>İletişim</h4><ul>
         <li><a href="#" data-wa="{e(wa_text)}">WhatsApp: {SITE['wa_show']}</a></li>
-        <li><a href="tel:{SITE['ofis_tel']}">Ofis: {SITE['ofis_show']}</a></li>
         <li><a href="mailto:{SITE['email']}">{SITE['email']}</a></li>
         <li>{e(SITE['adres'])}</li></ul></div>
     </div>
@@ -384,7 +383,6 @@ def contact_info():
     return f'''<div class="cinfo">
   <a href="#" data-wa="Merhaba, Ramazan Umresi programları hakkında bilgi almak istiyorum.">{icon("wa")}<div><small>WhatsApp</small><b>{SITE['wa_show']}</b><span>Mesajlarınıza en kısa sürede dönüyoruz</span></div></a>
   <a href="tel:{SITE['wa_tel']}">{icon("phone")}<div><small>Telefon</small><b>{SITE['wa_show']}</b><span>{SITE['saat']}</span></div></a>
-  <a href="tel:{SITE['ofis_tel']}">{icon("phone")}<div><small>Ofis</small><b>{SITE['ofis_show']}</b><span>{SITE['firma']}, Bursa</span></div></a>
   <a href="mailto:{SITE['email']}">{icon("mail")}<div><small>E-posta</small><b>{SITE['email']}</b></div></a>
   <a href="{SITE['maps']}" target="_blank" rel="noopener">{icon("pin")}<div><small>Ofis adresi</small><b>{e(SITE['adres'])}</b><span>Haritada aç</span></div></a>
 </div>'''
@@ -667,7 +665,6 @@ def page_hakkimizda():
       <dt>TÜRSAB</dt><dd>Belge No: {SITE['tursab']}</dd>
       <dt>IATA</dt><dd>{SITE['iata']}</dd>
       <dt>Adres</dt><dd>{e(SITE['adres'])}</dd>
-      <dt>Ofis</dt><dd><a href="tel:{SITE['ofis_tel']}">{SITE['ofis_show']}</a></dd>
       <dt>WhatsApp</dt><dd><a href="#" data-wa="Merhaba, bilgi almak istiyorum.">{SITE['wa_show']}</a></dd>
     </dl>
     <p style="margin-top:18px"><a class="btn btn--gold" href="index.html#programlar" style="width:100%">Programları gör</a></p></div>
