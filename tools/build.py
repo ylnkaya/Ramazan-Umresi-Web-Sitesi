@@ -31,6 +31,7 @@ SITE = {
     "google": "https://www.google.com/maps?cid=3019149046090877909",
     "maps": "https://www.google.com/maps/search/?api=1&query=Aktarh%C3%BCssam+Mah.+Fevzi+%C3%87akmak+Cad.+No%3A35+Osmangazi+Bursa",
     "saat": "Hafta içi 09:00 – 18:00",
+    "gmaps": "https://www.google.com/maps?cid=3019149046090877909",  # Yeşil Turizm Google profili
 }
 
 # Bilgiler Yeşil Turizm'in 2027 Ramazan umresi broşürlerinden alınmıştır.
@@ -200,9 +201,10 @@ NAV = [("index.html#programlar", "Programlar", "programlar"), ("konaklama.html",
        ("iletisim.html", "İletişim", "iletisim")]
 
 
-def head(title, desc, path, og_img="images/genel/og-kapak.jpg", preload=None, ld=None):
+def head(title, desc, path, og_img="images/genel/og-kapak.jpg", preload=None, ld=None, robots="index, follow, max-image-preview:large"):
     lds = "".join(f'\n<script type="application/ld+json">{json.dumps(x, ensure_ascii=False)}</script>' for x in (ld or []))
-    pre = f'\n<link rel="preload" as="image" href="{preload}" media="(max-width: 700px)">' if preload else ""
+    # preload: [(görsel, media), ...] — ilk ekranda görünen büyük görsel erken yüklensin
+    pre = "".join(f'\n<link rel="preload" as="image" href="{h}" media="{m}" fetchpriority="high">' for h, m in (preload or []))
     return f'''<!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -210,6 +212,7 @@ def head(title, desc, path, og_img="images/genel/og-kapak.jpg", preload=None, ld
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
+<meta name="robots" content="{robots}">
 <meta name="theme-color" content="#0F1A33">
 <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
 <link rel="canonical" href="{SITE['url']}{path}">
@@ -220,6 +223,9 @@ def head(title, desc, path, og_img="images/genel/og-kapak.jpg", preload=None, ld
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:url" content="{SITE['url']}{path}">
 <meta property="og:image" content="{SITE['url']}{og_img}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="2027 Ramazan Umresi, Kâbe">
 <meta name="twitter:card" content="summary_large_image">{pre}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -255,7 +261,7 @@ def footer(wa_text="Merhaba, Ramazan Umresi programları hakkında bilgi almak i
         <p>Ramazan umresi organizasyonları {SITE['firma']} tarafından düzenlenir.</p>
         <span class="badge">TÜRSAB Belge No: {SITE['tursab']}</span> <span class="badge">IATA {SITE['iata']}</span>
       </div>
-      <div><h4>Programlar</h4><ul>{progs}</ul></div>
+      <div><h4>Programlar</h4><ul>{progs}<li><a href="ramazan-umresi-fiyatlari.html">Fiyat karşılaştırma</a></li><li><a href="ramazan-umresi-rehberi.html">2027 Ramazan Umresi Rehberi</a></li></ul></div>
       <div><h4>Kurumsal</h4><ul>
         <li><a href="hakkimizda.html">Hakkımızda</a></li><li><a href="konaklama.html">Konaklama</a></li>
         <li><a href="sss.html">Sık Sorulanlar</a></li><li><a href="iletisim.html">İletişim</a></li><li><a href="kvkk.html">KVKK Aydınlatma Metni</a></li></ul></div>
@@ -372,7 +378,7 @@ def card(p):
 
 
 def gallery(items, title_hint=True):
-    figs = "".join(f'<button class="gal__item" type="button"><img src="images/otel/{f}" alt="{e(a)}" loading="{"eager" if k < 3 else "lazy"}" decoding="async"><span>{e(a)}</span></button>' for k, (f, a) in enumerate(items))
+    figs = "".join(f'<button class="gal__item" type="button"><img src="images/otel/{f}" alt="Mekke Hidaya Towers otel: {e(a[0].lower() + a[1:])}" loading="{"eager" if k < 3 else "lazy"}" decoding="async"><span>{e(a)}</span></button>' for k, (f, a) in enumerate(items))
     hint = '<p class="gal__hint">Yana kaydırarak tüm fotoğrafları görebilir, büyütmek için dokunabilirsiniz.</p>' if title_hint else ""
     return f'''<div class="gal">
   <div class="gal__nav"><button type="button" data-dir="-1" aria-label="Önceki fotoğraflar">←</button><button type="button" data-dir="1" aria-label="Sonraki fotoğraflar">→</button></div>
@@ -394,13 +400,43 @@ def ld_agency():
     return {
         "@context": "https://schema.org", "@type": "TravelAgency",
         "name": SITE["name"], "url": SITE["url"], "image": SITE["url"] + "images/genel/og-kapak.jpg",
-        "telephone": SITE["wa_tel"], "email": SITE["email"],
-        "parentOrganization": {"@type": "Organization", "name": SITE["firma"]},
+        "logo": SITE["url"] + "images/favicon.svg",
+        "description": "Yeşil Turizm güvencesiyle 2027 Ramazan umresi turları: 14, 20 ve 42 günlük programlar.",
+        "telephone": SITE["wa_tel"], "email": SITE["email"], "priceRange": "$$",
+        "areaServed": {"@type": "Country", "name": "Türkiye"},
+        "openingHoursSpecification": {"@type": "OpeningHoursSpecification",
+                                      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "09:00", "closes": "18:00"},
+        "contactPoint": {"@type": "ContactPoint", "telephone": SITE["wa_tel"], "contactType": "customer service", "availableLanguage": "Turkish"},
+        "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "TouristTrip", "name": p["full"], "url": SITE["url"] + p["slug"] + ".html"},
+                        "price": from_price(p), "priceCurrency": "USD"} for p in PROGRAMS],
+        "parentOrganization": {"@type": "TravelAgency", "name": SITE["firma"], "sameAs": [SITE["gmaps"]]},
         "address": {"@type": "PostalAddress", "streetAddress": "Aktarhüssam Mah. Fevzi Çakmak Cad. Grup Apt. No:35 D:5",
                     "addressLocality": "Osmangazi", "addressRegion": "Bursa", "addressCountry": "TR"},
         "identifier": [{"@type": "PropertyValue", "propertyID": "TÜRSAB", "value": SITE["tursab"]},
                        {"@type": "PropertyValue", "propertyID": "IATA", "value": SITE["iata"]}],
     }
+
+
+def ld_website():
+    return {"@context": "https://schema.org", "@type": "WebSite", "name": SITE["name"], "alternateName": "Ramazan Umresi",
+            "url": SITE["url"], "inLanguage": "tr-TR", "publisher": {"@type": "TravelAgency", "name": SITE["name"], "url": SITE["url"]}}
+
+
+def ld_programs():
+    return {"@context": "https://schema.org", "@type": "ItemList", "name": "2027 Ramazan Umresi programları",
+            "itemListElement": [{"@type": "ListItem", "position": k + 1, "url": SITE["url"] + p["slug"] + ".html", "name": p["full"]}
+                                for k, p in enumerate(PROGRAMS)]}
+
+
+def ld_crumbs(items):
+    trail = [("Ana sayfa", "")] + items
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": k + 1, "name": n, "item": SITE["url"] + u} for k, (n, u) in enumerate(trail)]}
+
+
+def ld_faq(qa):
+    return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}
 
 
 def ld_trip(p):
@@ -460,17 +496,17 @@ def reviews_section():
 
 def page_index():
     cards = "".join(card(p) for p in PROGRAMS)
-    return (head("2027 Ramazan Umresi | Yeşil Turizm güvencesiyle Ramazan Umre Turları",
-                 "14, 20 ve 42 günlük 2027 Ramazan Umresi programları. 5 Şubat'tan itibaren gidiş, kişi başı $1.300'dan başlayan fiyatlar. TÜRSAB 12281 belgeli Yeşil Turizm güvencesiyle.",
-                 "", preload="images/genel/kaaba-night-mobil.jpg", ld=[ld_agency()])
+    return (head("2027 Ramazan Umresi Turları ve Fiyatları | Ramazan Umre Turları",
+                 f"2027 Ramazan umresi turları: 14, 20 ve 42 günlük programlar, 5 Şubat'tan itibaren gidiş. Kişi başı {usd(min(from_price(p) for p in PROGRAMS))}'dan başlayan fiyatlar; uçak, vize ve otel dahil.",
+                 "", preload=[("images/genel/kaaba-night-mobil.jpg", "(max-width: 700px)"), ("images/genel/kaaba-night.jpg", "(min-width: 701px)")],
+                 ld=[ld_agency(), ld_website(), ld_programs()])
             + header("programlar") + f'''
 <main>
 <section class="hero" style="background-image:url('images/genel/kaaba-night.jpg')">
   <style>@media(max-width:700px){{.hero{{background-image:url('images/genel/kaaba-night-mobil.jpg')!important}}}}</style>
   <div class="wrap">
     <div class="hero__body">
-      <div class="hero__eyebrow">2027 Ramazan Umresi</div>
-      <h1>Bu Ramazan'ı <em>Kâbe'nin yanında</em> geçirin</h1>
+      <h1><span class="hero__eyebrow">2027 Ramazan Umresi</span> Bu Ramazan'ı <em>Kâbe'nin yanında</em> geçirin</h1>
       <p>14 günden 42 güne dört program. Uçak, vize, konaklama ve rehberlik tek fiyatta; gidiş, Medine'ye geçiş ve dönüş tarihleri baştan belli.</p>
       <div class="hero__btns">
         <a class="btn btn--gold" href="#programlar">Programları gör</a>
@@ -561,9 +597,9 @@ def page_program(p, i):
         ("İptal etmek istersem ne olur?", "Vize alındıktan sonraki iptallerde 300 USD, uçak bileti kesildikten sonraki iptallerde 250 USD bilet ceza bedeli alınır. Tüm koşullar bu sayfadaki \"Önemli notlar ve iptal koşulları\" bölümünde yazılı."),
     ]
     faq_html = "".join(f"<details{' open' if k == 0 else ''}><summary>{e(q)}</summary><p>{e(ans)}</p></details>" for k, (q, ans) in enumerate(faq))
-    return (head(f"{p['full']} ({p['days']} gün) | 2027 Ramazan Umresi",
-                 f"{p['full']}: {p['days']} gün, Mekke {p['mekke']} gün, Medine {p['medine']} gün. Kişi başı {usd(from_price(p))}'dan başlayan fiyatlar. Uçak, vize ve otel dahil.",
-                 f"{p['slug']}.html", ld=[ld_trip(p)]) + header("programlar") + f'''
+    return (head(f"{p['full']} ({p['days']} gün) | 2027 Ramazan Umresi Fiyatı",
+                 f"2027 Ramazan umresi {p['full']}: {p['days']} gün, Mekke {p['mekke']} gün, Medine {p['medine']} gün. {tarih(p['dep'])} – {tarih(p['ret'])} arası, kişi başı {usd(from_price(p))}'dan başlayan fiyatlar. Uçak, vize ve otel dahil.",
+                 f"{p['slug']}.html", ld=[ld_trip(p), ld_crumbs([("Programlar", "index.html#programlar"), (p["full"], p["slug"] + ".html")]), ld_faq(faq)]) + header("programlar") + f'''
 <main>
 <section class="phero">
   <div class="wrap">
@@ -616,9 +652,9 @@ def page_program(p, i):
   <div class="wrap">
     <div class="sec-head"><div class="kicker">Oteller</div><h2>Nerede kalacaksınız?</h2></div>
     <div class="hotels">
-      <div class="hcard"><img src="images/otel/hidaya-01-dis-cephe.jpg" alt="Hidaya Towers dış cephe" loading="lazy">
+      <div class="hcard"><img src="images/otel/hidaya-01-dis-cephe.jpg" alt="Mekke'de konakladığımız Hidaya Towers otelinin dış cephesi" loading="lazy">
         <div class="b"><small>Mekke · {p["mekke"]} gün</small><h3>{HOTEL_MEKKE["name"]}</h3><p>{e(HOTEL_MEKKE["line"])}.</p><a class="more" href="konaklama.html">Otelin fotoğrafları →</a></div></div>
-      <div class="hcard"><img src="images/genel/nabawi-night.jpg" alt="Mescid-i Nebevî, Medine" loading="lazy">
+      <div class="hcard"><img src="images/genel/nabawi-night.jpg" alt="Gece Mescid-i Nebevî, Medine" loading="lazy">
         <div class="b"><small>Medine · {p["medine"]} gün</small><h3>{HOTEL_MEDINE["name"]}</h3><p>{e(HOTEL_MEDINE["line"])}.</p></div></div>
     </div>
   </div>
@@ -653,7 +689,7 @@ def page_program(p, i):
 
 
 def page_konaklama():
-    return (head("Konaklama | Hidaya Towers ve Medine otelimiz", "2027 Ramazan Umresi programlarında Mekke'de servisli Hidaya Towers'ta, Medine'de Merkeziye bölgesinde konaklıyoruz.", "konaklama.html")
+    return (head("Ramazan Umresi Otelleri | Mekke Hidaya Towers ve Medine", "2027 Ramazan umresinde Mekke'de servisli Hidaya Towers'ta, Medine'de Mescid-i Nebevî'ye yaklaşık 350 m mesafede konaklıyoruz. Oda fotoğrafları otelde çekildi.", "konaklama.html", ld=[ld_crumbs([("Konaklama", "konaklama.html")])])
             + header("konaklama") + f'''
 <main>
 <section class="pagehead"><div class="wrap"><h1>Konaklama</h1><p>Mekke'de servisli Hidaya Towers'ta, Medine'de Mescid-i Nebevî'ye yürüme mesafesindeki Merkeziye bölgesinde kalıyoruz.</p></div></section>
@@ -692,7 +728,7 @@ ABOUT = [
 
 def page_hakkimizda():
     paras = "".join(f"<p>{e(x)}</p>" for x in ABOUT)
-    return (head("Hakkımızda | 20 yıla yakın tecrübe, Yeşil Turizm güvencesi", "Ramazan Umre Turları, TÜRSAB 12281 belgeli Yeşil Turizm'in Ramazan umresi organizasyonudur.", "hakkimizda.html")
+    return (head("Hakkımızda | 20 yıla yakın tecrübe, Yeşil Turizm güvencesi", "Ramazan Umre Turları, TÜRSAB 12281 belgeli, IATA üyesi Bursa merkezli Yeşil Turizm'in Ramazan umresi organizasyonudur. 20 yıla yakın hac ve umre tecrübesi.", "hakkimizda.html", ld=[ld_crumbs([("Hakkımızda", "hakkimizda.html")])])
             + header("hakkimizda") + f'''
 <main>
 <section class="pagehead"><div class="wrap"><h1>Hakkımızda</h1><p>20 yıla yaklaşan tecrübe, güven ve sorumluluk anlayışıyla.</p></div></section>
@@ -731,9 +767,8 @@ SSS = [
 
 def page_sss():
     items = "".join(f"<details{' open' if k == 0 else ''}><summary>{e(q)}</summary><p>{e(a)}</p></details>" for k, (q, a) in enumerate(SSS))
-    return (head("Sık Sorulanlar | 2027 Ramazan Umresi", "Kayıt, tarihler, oteller, fiyata dahil olanlar ve çocuk fiyatları hakkında sık sorulan sorular.", "sss.html",
-                 ld=[{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
-                     {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in SSS]}])
+    return (head("Ramazan Umresi Sık Sorulan Sorular | 2027 Ramazan Umresi", "2027 Ramazan umresi hakkında sık sorulanlar: kayıt, tarihler, oteller, fiyata dahil olanlar, çocuk fiyatları ve iptal koşulları.", "sss.html",
+                 ld=[ld_faq(SSS), ld_crumbs([("Sık Sorulanlar", "sss.html")])])
             + header("sss") + f'''
 <main>
 <section class="pagehead"><div class="wrap"><h1>Sık sorulanlar</h1><p>Ramazan umresi için bize en çok sorulan sorular ve cevapları.</p></div></section>
@@ -750,7 +785,7 @@ def page_sss():
 
 
 def page_iletisim():
-    return (head("İletişim | Ramazan Umre Turları", "WhatsApp, telefon, e-posta ve Bursa ofis adresimiz.", "iletisim.html")
+    return (head("İletişim | Ramazan Umre Turları", f"Ramazan umresi kaydı ve bilgi için WhatsApp ve telefon: {SITE['wa_show']}. E-posta ve Bursa Osmangazi ofis adresimiz.", "iletisim.html", ld=[ld_crumbs([("İletişim", "iletisim.html")])])
             + header("iletisim") + f'''
 <main>
 <section class="pagehead"><div class="wrap"><h1>İletişim</h1><p>WhatsApp'tan yazın, arayın ya da Bursa'daki ofisimize gelin.</p></div></section>
@@ -789,7 +824,7 @@ def page_kvkk():
 
 def page_404():
     links = "".join(f'<a class="other" href="{p["slug"]}.html"><b>{e(p["full"])}</b><span>{p["days"]} gün · {usd(from_price(p))}\'dan</span></a>' for p in PROGRAMS)
-    return (head("Sayfa bulunamadı | Ramazan Umre Turları", "Aradığınız sayfa bulunamadı.", "404.html").replace('<meta name="description"', '<meta name="robots" content="noindex">\n<meta name="description"')
+    return (head("Sayfa bulunamadı | Ramazan Umre Turları", "Aradığınız sayfa bulunamadı.", "404.html", robots="noindex")
             + header() + f'''
 <main>
 <section class="pagehead"><div class="wrap"><h1>Sayfa bulunamadı</h1><p>Aradığınız sayfa taşınmış ya da kaldırılmış olabilir.</p></div></section>
@@ -805,10 +840,182 @@ def page_404():
 </main>
 ''' + footer())
 
+# ─── Rehber ve fiyat sayfaları ───────────────────────────────────
+# Tarihler Diyanet 2027 dini günler takvimine göredir.
+RAMAZAN_TAKVIM = [
+    ("İlk teravih", "7 Şubat 2027 Pazar akşamı"),
+    ("İlk oruç", "8 Şubat 2027 Pazartesi"),
+    ("Kadir Gecesi", "5 Mart 2027 Cuma'yı Cumartesi'ye bağlayan gece"),
+    ("Arefe", "8 Mart 2027 Pazartesi"),
+    ("Ramazan Bayramı", "9 – 11 Mart 2027"),
+]
+
+REHBER_SSS = [
+    ("2027 Ramazan ayı ne zaman başlıyor?", "Diyanet takvimine göre ilk oruç 8 Şubat 2027 Pazartesi günü tutulacak, ilk teravih 7 Şubat Pazar akşamı kılınacak. Suudi Arabistan'da Ramazan hilal gözlemine göre ilan edildiği için Mekke'de başlangıç bir gün farklı olabilir."),
+    ("2027 Kadir Gecesi hangi gün?", "Diyanet takvimine göre Kadir Gecesi 5 Mart 2027 Cuma'yı Cumartesi'ye bağlayan gecedir. Ramazan Sonu ve iki Tam Ramazan programımızda bu geceyi Mekke'de geçirirsiniz."),
+    ("Ramazan umresi kaç gün sürer?", "Programlarımız 14, 20 ve 42 gün sürer. 14 günlük program Ramazan'ın başını, 20 günlük program son günlerini ve bayramı, 42 günlük programlar ise Ramazan'ın tamamını kapsar."),
+    ("2027 Ramazan umresi fiyatları ne kadar?", f"Kişi başı fiyatlar programa ve odadaki kişi sayısına göre {usd(min(from_price(x) for x in PROGRAMS))} ile {usd(max(max(r[1] for r in x['rooms']) for x in PROGRAMS))} arasındadır. Uçak, vize, sigorta, konaklama, transferler, kahvaltı ve akşam yemeği fiyata dahildir."),
+    ("Ne zaman kayıt olmalıyım?", "Ramazan, Mekke'de otel ve uçuş talebinin en yüksek olduğu dönemdir. Erken kayıt, istediğiniz tarih ve oda seçeneğini ayırmanızı sağlar. Ödemesini tamamlayan misafirlerimiz sonradan gelen vize ve bilet zamlarından etkilenmez."),
+]
+
+HAZIRLIK = [
+    ("Pasaport", "Dönüş tarihinden sonra en az 6 ay geçerli olmalı. Vize için gereken diğer belgelerin listesini kayıt sırasında iletiyoruz."),
+    ("İhram ve kıyafet", "Erkekler için iki takım ihram. Şubat ve Mart'ta Mekke'de gündüzler ılık ya da sıcak, geceler serin olabilir; ince ve bol kıyafetlerin yanına ince bir hırka ekleyin."),
+    ("Rahat ayakkabı", "Tavaf ve sa'y için çok yürüyeceksiniz. Daha önce giyip alıştığınız, kolay çıkarılan ayakkabı ya da terlik seçin."),
+    ("İlaçlar", "Düzenli kullandığınız ilaçları yolculuk boyunca yetecek kadar, reçetesiyle birlikte el çantanızda taşıyın."),
+    ("Küçük çanta ve şarj", "Harem'e giderken pasaport fotokopisi, telefon, şarj aleti ve su için küçük bir omuz çantası işinizi kolaylaştırır. Omuz çantası bizden."),
+]
+
+
+def page_rehber():
+    takvim = "".join(f"<dt>{e(a)}</dt><dd>{e(b)}</dd>" for a, b in RAMAZAN_TAKVIM)
+    secim = "".join(f'<a class="other" href="{x["slug"]}.html"><b>{e(x["full"])} · {x["days"]} gün</b><span>{e(x["who"])}. '
+                    f'{tarih(x["dep"])} – {tarih(x["ret"])}, {usd(from_price(x))}\'dan.</span></a>' for x in PROGRAMS)
+    hazirlik = "".join(f"<details><summary>{e(a)}</summary><p>{e(b)}</p></details>" for a, b in HAZIRLIK)
+    sss = "".join(f"<details{' open' if k == 0 else ''}><summary>{e(q)}</summary><p>{e(a)}</p></details>" for k, (q, a) in enumerate(REHBER_SSS))
+    url = SITE["url"] + "ramazan-umresi-rehberi.html"
+    article = {"@context": "https://schema.org", "@type": "Article", "headline": "2027 Ramazan Umresi Rehberi",
+               "inLanguage": "tr-TR", "datePublished": "2026-12-01", "dateModified": dt.date.today().isoformat(),
+               "image": SITE["url"] + "images/genel/og-kapak.jpg",
+               "author": {"@type": "Organization", "name": SITE["firma"]},
+               "publisher": {"@type": "TravelAgency", "name": SITE["name"], "url": SITE["url"]},
+               "mainEntityOfPage": url}
+    return (head("2027 Ramazan Umresi Rehberi | Tarihler, Kadir Gecesi, Program Seçimi",
+                 "2027 Ramazan umresi rehberi: Ramazan ne zaman başlıyor, Kadir Gecesi hangi gün, hangi program size uygun, fiyatı ne belirler, yanınıza neler almalısınız.",
+                 "ramazan-umresi-rehberi.html",
+                 ld=[article, ld_faq(REHBER_SSS), ld_crumbs([("2027 Ramazan Umresi Rehberi", "ramazan-umresi-rehberi.html")])])
+            + header() + f'''
+<main>
+<section class="pagehead"><div class="wrap"><h1>2027 Ramazan Umresi Rehberi</h1><p>Tarihler, Kadir Gecesi, hangi programın size uygun olduğu ve yolculuk hazırlığı. Karar vermeden önce bilmeniz gerekenler tek sayfada.</p></div></section>
+
+<section class="sec">
+  <div class="wrap two">
+    <div class="prose">
+      <h2 style="font-size:2rem;margin-bottom:14px">2027'de Ramazan ne zaman?</h2>
+      <p>Diyanet takvimine göre 2027 Ramazan ayı 8 Şubat Pazartesi günü başlıyor ve 29 gün sürüyor. Ramazan Bayramı 9 Mart Salı günü başlıyor. Kadir Gecesi, 5 Mart Cuma'yı Cumartesi'ye bağlayan gece.</p>
+      <p>Suudi Arabistan'da Ramazan'ın başlangıcı hilal gözlemine göre ilan edilir, bu yüzden Mekke'deki ilk oruç Türkiye'den bir gün farklı olabilir.</p>
+      <h2 style="font-size:2rem;margin:30px 0 14px">Ramazan'da umrenin önemi</h2>
+      <p>Peygamber Efendimiz (s.a.v.), Ramazan ayında yapılan umrenin sevap bakımından hacca denk olduğunu bildirmiştir (Buhârî ve Müslim). Bu yüzden Ramazan, umre için yılın en çok tercih edilen dönemidir. Orucu, teravihi ve iftarı Harem'de yaşamak bu yolculuğu ayrı kılar.</p>
+    </div>
+    <div class="facts-box"><h3 style="font-size:1.4rem;margin-bottom:12px">2027 Ramazan takvimi</h3><dl>{takvim}</dl>
+      <p style="margin-top:14px;font-size:.88rem;color:var(--muted)">Kaynak: Diyanet İşleri Başkanlığı 2027 dini günler takvimi.</p></div>
+  </div>
+</section>
+
+<section class="sec sec--cream">
+  <div class="wrap">
+    <div class="sec-head"><div class="kicker">Program seçimi</div><h2>Hangi program size uygun?</h2>
+      <p>Programlar süreye, Ramazan'ın hangi günlerini kapsadığına ve Mekke ile Medine'de kaç gün kaldığınıza göre ayrılıyor.</p></div>
+    <div class="others" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">{secim}</div>
+    <p style="margin-top:18px"><a href="index.html#takvim" style="color:var(--gold2);font-weight:600">Programları Ramazan takviminde karşılaştırın →</a></p>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap two">
+    <div class="prose">
+      <h2 style="font-size:2rem;margin-bottom:14px">Ramazan umresi fiyatını ne belirler?</h2>
+      <p><b>Süre:</b> 14 günlük program en uygun fiyatlı, 42 günlük programlar en kapsamlı olanlar.</p>
+      <p><b>Oda:</b> Odadaki kişi sayısı arttıkça kişi başı fiyat düşer.</p>
+      <p><b>Medine'de kalınan gün:</b> Medine'de 9 gün kalınan programın fiyatı, 4 gün kalınana göre daha yüksektir.</p>
+      <p><b>Kayıt zamanı:</b> Vize ücretleri ve uçak fiyatları değişebilir. Ödemesini tamamlayan misafirlerimiz sonradan gelen zamlardan etkilenmez.</p>
+      <p><a class="btn btn--gold" href="ramazan-umresi-fiyatlari.html">Tüm fiyatları karşılaştırın</a></p>
+    </div>
+    <div>
+      <h2 style="font-size:2rem;margin-bottom:14px">Yanınıza neler almalısınız?</h2>
+      <div class="qa">{hazirlik}</div>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec--cream">
+  <div class="wrap">
+    <div class="sec-head"><div class="kicker">Sorular</div><h2>Ramazan umresi hakkında kısa cevaplar</h2></div>
+    <div class="qa">{sss}</div>
+    <p style="margin-top:18px"><a href="sss.html" style="color:var(--gold2);font-weight:600">Tüm sık sorulanlar →</a></p>
+  </div>
+</section>
+
+<section class="sec sec--line" id="on-kayit">
+  <div class="wrap">
+    <div class="contact">{form()}
+      <div><h3 style="font-size:1.6rem;margin-bottom:14px">Karar veremediniz mi?</h3>
+        <p style="color:var(--muted);margin-bottom:16px">Hangi programın size uyduğunu WhatsApp'tan yazın, birlikte bakalım.</p>
+        <a class="btn btn--wa" href="#" data-wa="Merhaba, 2027 Ramazan Umresi için hangi programın bana uygun olduğunu öğrenmek istiyorum.">{WA_SVG} WhatsApp'tan sor</a></div>
+    </div>
+  </div>
+</section>
+</main>
+''' + footer())
+
+
+def page_fiyatlar():
+    rooms = sorted({n for x in PROGRAMS for n, _ in x["rooms"]})
+    ths = "".join(f'<th>{n} kişilik</th>' for n in rooms)
+    rows = "".join(f'<tr><td><a href="{x["slug"]}.html" style="font-weight:600;color:var(--navy2)">{e(x["full"])}</a>'
+                   f'<br><small style="color:var(--muted)">{x["days"]} gün · {tarih(x["dep"])} – {tarih(x["ret"])}</small></td>'
+                   + "".join(f'<td>{usd(dict(x["rooms"])[n])}</td>' for n in rooms)
+                   + "</tr>" for x in PROGRAMS)
+    kids = "".join(f"<dt>{a}</dt><dd>{usd(v)}</dd>" for a, v in KIDS)
+    inc = "".join(f"<li>{e(x)}</li>" for x in INCLUDED)
+    exc = "".join(f"<li>{e(x)}</li>" for x in EXCLUDED)
+    lo = min(from_price(x) for x in PROGRAMS)
+    offers = {"@context": "https://schema.org", "@type": "ItemList", "name": "2027 Ramazan Umresi fiyatları",
+              "itemListElement": [{"@type": "ListItem", "position": k + 1, "item": {
+                  "@type": "TouristTrip", "name": x["full"], "url": SITE["url"] + x["slug"] + ".html",
+                  "offers": {"@type": "AggregateOffer", "priceCurrency": "USD", "lowPrice": from_price(x),
+                             "highPrice": max(r[1] for r in x["rooms"]), "offerCount": len(x["rooms"])}}} for k, x in enumerate(PROGRAMS)]}
+    return (head("2027 Ramazan Umresi Fiyatları | 4 Program Karşılaştırma",
+                 f"2027 Ramazan umresi fiyatları: dört programın 2, 3 ve 4 kişilik oda fiyatları tek tabloda. Kişi başı {usd(lo)}'dan başlayan fiyatlar, çocuk fiyatları ve fiyata dahil olanlar.",
+                 "ramazan-umresi-fiyatlari.html",
+                 ld=[offers, ld_crumbs([("2027 Ramazan Umresi Fiyatları", "ramazan-umresi-fiyatlari.html")])])
+            + header() + f'''
+<main>
+<section class="pagehead"><div class="wrap"><h1>2027 Ramazan Umresi Fiyatları</h1><p>Dört programın kişi başı fiyatları tek tabloda. Uçak, vize, sigorta, konaklama, transferler, kahvaltı ve akşam yemeği fiyata dahildir.</p></div></section>
+
+<section class="sec">
+  <div class="wrap">
+    <div class="sec-head"><div class="kicker">Kişi başı, USD</div><h2>Programa ve odaya göre fiyatlar</h2>
+      <p>Odadaki kişi sayısı arttıkça kişi başı fiyat düşer. Program adına dokunarak ayrıntıları görebilirsiniz.</p></div>
+    <div>
+      <table class="ptable ctable"><thead><tr><th>Program</th>{ths}</tr></thead><tbody>{rows}</tbody></table>
+    </div>
+    <p style="margin-top:14px;color:var(--muted);font-size:.95rem">Ödeme ve taksit seçeneklerini görüşmemizde anlatıyoruz. Vize ücretlerinde ve havayolu fiyatlarında olabilecek değişiklikler programa yansıtılır; ödemesini tamamlayan misafirlerimiz bu değişikliklerden etkilenmez.</p>
+  </div>
+</section>
+
+<section class="sec sec--cream">
+  <div class="wrap">
+    <div class="sec-head"><div class="kicker">Neler dahil</div><h2>Fiyata dahil olanlar</h2></div>
+    <div class="incl">
+      <div><ul>{inc}</ul></div>
+      <div><div class="no"><h3>Dahil olmayanlar</h3><ul>{exc}</ul></div>
+        <div class="facts-box" style="margin-top:24px"><h3 style="font-size:1.4rem;margin-bottom:12px">Çocuk fiyatları (yataksız)</h3><dl>{kids}</dl>
+          <p style="margin-top:14px;font-size:.92rem;color:var(--muted)">{e(KIDS_NOTE)}</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec--line" id="on-kayit">
+  <div class="wrap">
+    <div class="contact">{form(title="Fiyat ve kayıt için ön kayıt bırakın")}
+      <div><h3 style="font-size:1.6rem;margin-bottom:14px">Karar vermek için</h3>
+        <div class="others" style="grid-template-columns:1fr">
+          <a class="other" href="ramazan-umresi-rehberi.html"><b>2027 Ramazan Umresi Rehberi</b><span>Tarihler, Kadir Gecesi ve hangi programın size uygun olduğu</span></a>
+          <a class="other" href="konaklama.html"><b>Konaklama</b><span>Hidaya Towers ve Medine otelimizin fotoğrafları</span></a>
+          <a class="other" href="sss.html"><b>Sık sorulanlar</b><span>Kayıt, iptal koşulları ve belgeler</span></a>
+        </div></div>
+    </div>
+  </div>
+</section>
+</main>
+''' + footer())
+
 
 def main():
     pages = {"index.html": page_index(), "konaklama.html": page_konaklama(), "hakkimizda.html": page_hakkimizda(),
-             "sss.html": page_sss(), "iletisim.html": page_iletisim(), "kvkk.html": page_kvkk()}
+             "sss.html": page_sss(), "iletisim.html": page_iletisim(), "kvkk.html": page_kvkk(),
+             "ramazan-umresi-rehberi.html": page_rehber(), "ramazan-umresi-fiyatlari.html": page_fiyatlar()}
     for i, p in enumerate(PROGRAMS):
         pages[p["slug"] + ".html"] = page_program(p, i)
     pages["404.html"] = page_404()
