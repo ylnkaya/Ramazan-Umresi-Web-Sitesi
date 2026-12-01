@@ -420,6 +420,38 @@ def ld_trip(p):
 
 
 # ─── Sayfalar ────────────────────────────────────────────────────
+# Google yorumları: Emre'nin Google Haritalar'dan seçtiği gerçek yorumlar.
+# Her biri: (isim, yıldız, tarih, metin). Liste boşsa bölüm yerine sade bir bağlantı görünür.
+REVIEWS = []
+REVIEWS_SUMMARY = None  # örn. ("4,8", 120)
+if os.environ.get("REVIEWS_DEMO"):
+    REVIEWS = [("Örnek K.", 5, "Mart 2026", "Örnek yorum metni. Gerçek yorumlar Google'dan alınıp buraya yazılacak; bu kart yalnızca tasarımı göstermek için var.")] * 5
+    REVIEWS_SUMMARY = ("4,9", 100)
+
+
+def reviews_section():
+    g = SITE["google"]
+    if not REVIEWS:
+        return f'''<div class="wrap"><div class="reviews">
+  <span class="reviews__g" aria-hidden="true">G</span>
+  <p><b>Misafirlerimiz ne diyor?</b> Yeşil Turizm ile umreye gidenlerin yorumlarını Google'da okuyabilirsiniz.</p>
+  <a href="{g}" target="_blank" rel="noopener">Yorumları Google'da okuyun →</a>
+</div></div>'''
+    star = lambda n: "★" * n + "☆" * (5 - n)
+    cards = "".join(f'<figure class="rv__card"><div class="rv__stars" aria-label="{n} yıldız">{star(n)}</div><blockquote>{e(t)}</blockquote><figcaption><b>{e(who)}</b><span>{e(d)} · Google</span></figcaption></figure>' for who, n, d, t in REVIEWS)
+    summ = ""
+    if REVIEWS_SUMMARY:
+        summ = f'''<p class="rv__sum"><span class="reviews__g" aria-hidden="true">G</span><b>{REVIEWS_SUMMARY[0]}</b> <span class="rv__stars">★★★★★</span> Google'da {REVIEWS_SUMMARY[1]} yorum</p>'''
+    return f'''<section class="sec sec--cream" id="yorumlar">
+  <div class="wrap">
+    <div class="rv__head"><div class="sec-head"><div class="kicker">Yorumlar</div><h2>Misafirlerimiz ne diyor?</h2>{summ}</div>
+      <div class="gal__nav rv__nav"><button type="button" data-dir="-1" aria-label="Önceki yorumlar">←</button><button type="button" data-dir="1" aria-label="Sonraki yorumlar">→</button></div></div>
+    <div class="rv__strip">{cards}<a class="rv__card rv__more" href="{g}" target="_blank" rel="noopener"><span class="reviews__g" aria-hidden="true">G</span><b>Daha fazla yorum</b><span>Tüm yorumları Google'da okuyun →</span></a></div>
+  </div>
+</section>'''
+
+
+
 def page_index():
     cards = "".join(card(p) for p in PROGRAMS)
     return (head("2027 Ramazan Umresi | Yeşil Turizm güvencesiyle Ramazan Umre Turları",
@@ -453,14 +485,9 @@ def page_index():
     <div class="sec-head"><div class="kicker">Programlar</div><h2>Size uyan süreyi seçin</h2>
       <p>Uçak bileti, vize, otel, transferler, kahvaltı ve akşam yemeği tek fiyata dahil. Kişi başı <b>$1.300'dan</b> başlayan fiyatlarla, Ramazan umresinin en uygun seçenekleri arasında.</p></div>
     <div class="cards">{cards}</div>
-    <div class="reviews">
-      <span class="reviews__g" aria-hidden="true">G</span>
-      <p><b>Misafirlerimiz ne diyor?</b> Yeşil Turizm ile umreye gidenlerin yorumlarını Google'da okuyabilirsiniz.</p>
-      <a href="{SITE['google']}" target="_blank" rel="noopener">Yorumları Google'da okuyun →</a>
-    </div>
   </div>
 </section>
-
+{reviews_section()}
 
 <section class="sec" id="takvim">
   <div class="wrap">
