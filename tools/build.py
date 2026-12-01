@@ -256,7 +256,7 @@ def footer(wa_text="Merhaba, Ramazan Umresi programları hakkında bilgi almak i
       <div><h4>Programlar</h4><ul>{progs}</ul></div>
       <div><h4>Kurumsal</h4><ul>
         <li><a href="hakkimizda.html">Hakkımızda</a></li><li><a href="konaklama.html">Konaklama</a></li>
-        <li><a href="sss.html">Sık Sorulanlar</a></li><li><a href="iletisim.html">İletişim</a></li></ul></div>
+        <li><a href="sss.html">Sık Sorulanlar</a></li><li><a href="iletisim.html">İletişim</a></li><li><a href="kvkk.html">KVKK Aydınlatma Metni</a></li></ul></div>
       <div><h4>İletişim</h4><ul>
         <li><a href="#" data-wa="{e(wa_text)}">WhatsApp: {SITE['wa_show']}</a></li>
         <li><a href="mailto:{SITE['email']}">{SITE['email']}</a></li>
@@ -308,7 +308,7 @@ def form(program=None, title="Ön kayıt bırakın", sub="Bilgilerinizi bırakı
   </div>
   <div class="f"><label for="sehir-{pid}">Şehriniz</label><div class="city"><input id="sehir-{pid}" name="sehir" autocomplete="off" placeholder="İlk harfleri yazın, listeden seçin" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sehir-{pid}-list"><ul class="city__list" id="sehir-{pid}-list" role="listbox" hidden></ul></div></div>
   <div class="f"><label for="not-{pid}">Notunuz</label><textarea id="not-{pid}" name="not" placeholder="Çocuk, tekerlekli sandalye, özel istek gibi bilmemiz gerekenler"></textarea></div>
-  <label class="f-check"><input type="checkbox" name="onay"> <span>Bu bilgilerin yalnızca bana dönüş yapılması için kullanılmasını kabul ediyorum. Bilgilerim WhatsApp mesajıyla birlikte firmanın e-posta adresine de iletilir.</span></label>
+  <label class="f-check"><input type="checkbox" name="onay"> <span><a href="kvkk.html" target="_blank" rel="noopener"><u>KVKK Aydınlatma Metni</u></a>'ni okudum. Bilgilerimin bana dönüş yapılması için kullanılmasını ve WhatsApp ile e-posta hizmetleri üzerinden iletilmesini kabul ediyorum.</span></label>
   <button class="btn btn--gold" type="submit">{WA_SVG} WhatsApp ile gönder</button>
   <div class="f-msg" role="alert"></div>
   <div class="f-ok">Mesajınız WhatsApp'ta hazırlandı, göndermeniz yeterli. Pencere açılmadıysa <a href="#" target="_blank" rel="noopener"><u>buraya dokunun</u></a>.</div>
@@ -576,7 +576,7 @@ def page_program(p, i):
 <section class="sec sec--cream" id="fiyatlar">
   <div class="wrap">
     <div class="sec-head"><div class="kicker">Fiyatlar</div><h2>Kişi başı fiyatlar (USD)</h2>
-      <p>Fiyat odadaki kişi sayısına göre değişir. Uçak, vize, sigorta, konaklama ve transferler fiyata dahildir.</p></div>
+      <p>Fiyat odadaki kişi sayısına göre değişir. Uçak, vize, sigorta, konaklama ve transferler fiyata dahildir. Ödeme ve taksit seçenekleri için <a href="#" data-wa="Merhaba, {e(p['full'])} için ödeme ve taksit seçeneklerini öğrenmek istiyorum." style="color:var(--gold2);font-weight:600">WhatsApp'tan bize yazın</a>.</p></div>
     <div class="prices">
       <table class="ptable"><thead><tr><th>Oda</th><th style="text-align:right">Kişi başı</th></tr></thead><tbody>{rows}</tbody></table>
       <div class="pbox"><h3>Çocuklar (yataksız)</h3><ul>{kids}</ul><p>{e(KIDS_NOTE)} 12 yaş ve üzeri için yetişkin fiyatı geçerlidir.</p></div>
@@ -680,6 +680,7 @@ SSS = [
     ("Programlar hangi tarihlerde?", "Ramazan Başı 5 – 18 Şubat, Ramazan Sonu 24 Şubat – 15 Mart, iki Tam Ramazan programı 5 Şubat – 18 Mart 2027 tarihleri arasında. Gidişler İstanbul Sabiha Gökçen'den Cidde'ye, dönüşler Medine'den İstanbul'a."),
     ("Fiyata neler dahil?", "Uçak bileti, umre vizesi, Diyanet kartı ve seyahat sigortası, konaklama, transferler, Mekke ve Medine ziyaretleri, 6 umre, kahvaltı ve akşam yemeği, rehberlik, umre rehberi kitabı, yol çantaları ve 5 litre zemzem. Kişisel harcamalar, otel ekstraları ve yurt dışı çıkış harcı dahil değildir."),
     ("Hangi otellerde kalacağız?", "Mekke'de servisli Hidaya Towers'ta (Maskuta durağı, Zemzem Tower arkası), Medine'de Mescid-i Nebevî'ye yaklaşık 350 metre mesafedeki Merkeziye bölgesinde kalıyoruz."),
+    ("Ödeme ve taksit seçenekleri neler?", "Ödeme planı ve taksit seçeneklerini kayıt görüşmesinde sizinle birlikte belirliyoruz. WhatsApp'tan yazmanız ya da ön kayıt bırakmanız yeterli."),
     ("Odada kaç kişi kalıyor?", "2, 3 ve 4 kişilik oda seçenekleri var. Odadaki kişi sayısı arttıkça kişi başı fiyat düşer."),
     ("Çocuklar için fiyat nedir?", "Yataksız çocuk fiyatları: " + ", ".join(f"{a} {usd(v)}" for a, v in KIDS) + ". " + KIDS_NOTE),
     ("İptal etmek istersem ne olur?", "Vize alındıktan sonraki iptallerde 300 USD masraf bedeli, uçak bileti kesildikten sonraki iptallerde 250 USD bilet ceza bedeli alınır. Dönüş tarihinden önce dönmek isteyen yolcularımızın bilet ve transfer ücretleri kendilerine aittir."),
@@ -721,6 +722,32 @@ def page_iletisim():
 ''' + footer())
 
 
+# KVKK aydınlatma metni: genel bir TASLAKTIR. Yayından önce acente ya da bir hukukçu tarafından gözden geçirilmelidir.
+KVKK = [
+    ("Veri sorumlusu", f"6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) uyarınca kişisel verileriniz, veri sorumlusu sıfatıyla {SITE['firma']} (TÜRSAB Belge No: {SITE['tursab']}, adres: {SITE['adres']}) tarafından aşağıda açıklanan kapsamda işlenmektedir."),
+    ("İşlenen kişisel veriler", "Ön kayıt formu veya WhatsApp üzerinden bize ilettiğiniz ad soyad, telefon numarası, şehir, ilgilendiğiniz program, kişi sayısı, oda tercihi ve not alanına yazdığınız bilgiler."),
+    ("İşleme amaçları", "Ön kayıt ve bilgi taleplerinize dönüş yapmak, programlar, fiyatlar ve kayıt süreci hakkında bilgi vermek, talep etmeniz hâlinde kayıt ve sözleşme sürecini başlatmak."),
+    ("Hukuki sebepler", "Verileriniz KVKK'nın 5. maddesinde yer alan, bir sözleşmenin kurulmasıyla doğrudan ilgili olması ve ilgili kişinin temel hak ve özgürlüklerine zarar vermemek kaydıyla veri sorumlusunun meşru menfaati hukuki sebeplerine ve gerekli hâllerde açık rızanıza dayanılarak işlenir."),
+    ("Aktarım", "Form gönderildiğinde bilgileriniz WhatsApp (Meta Platforms) uygulaması ve bilgilerin firmamızın e-posta adresine iletilmesini sağlayan e-posta hizmeti aracılığıyla bize ulaşır. Bu hizmetlerin sunucuları yurt dışında bulunabilir; formdaki onay kutusunu işaretleyerek bu aktarıma açık rıza vermiş olursunuz. Verileriniz bunun dışında, yalnızca kayıt olmanız hâlinde vize, uçuş ve konaklama işlemleri için ilgili kurum ve iş ortaklarıyla ve yasal yükümlülükler kapsamında yetkili kamu kurumlarıyla paylaşılır."),
+    ("Saklama süresi", "Ön kayıt bilgileriniz talebiniz sonuçlanana kadar ve sonrasında en fazla 1 yıl saklanır. Kayıt olmanız hâlinde ilgili mevzuatta öngörülen süreler uygulanır."),
+    ("Haklarınız", "KVKK'nın 11. maddesi uyarınca verilerinizin işlenip işlenmediğini öğrenme, işlenmişse bilgi talep etme, işleme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme, aktarıldığı üçüncü kişileri bilme, eksik veya yanlış işlenmişse düzeltilmesini, şartları oluştuğunda silinmesini veya yok edilmesini isteme, bu işlemlerin aktarılan üçüncü kişilere bildirilmesini isteme, otomatik sistemlerle analiz sonucu aleyhinize bir sonuç çıkmasına itiraz etme ve kanuna aykırı işleme nedeniyle zarara uğramanız hâlinde zararın giderilmesini talep etme haklarına sahipsiniz."),
+    ("Başvuru", f"Haklarınıza ilişkin taleplerinizi {SITE['email']} adresine e-posta göndererek ya da {SITE['adres']} adresine yazılı olarak iletebilirsiniz. Başvurunuz en geç 30 gün içinde ücretsiz olarak sonuçlandırılır."),
+]
+
+
+def page_kvkk():
+    body = "".join(f"<h2 style=\"font-size:1.6rem;margin:28px 0 8px\">{e(t)}</h2><p>{e(x)}</p>" for t, x in KVKK)
+    return (head("KVKK Aydınlatma Metni | Ramazan Umre Turları", "Ön kayıt formu ve WhatsApp üzerinden ilettiğiniz kişisel verilerin işlenmesine ilişkin aydınlatma metni.", "kvkk.html")
+            + header() + f'''
+<main>
+<section class="pagehead"><div class="wrap"><h1>KVKK Aydınlatma Metni</h1><p>Kişisel verilerinizin nasıl işlendiğini açıklıyoruz.</p></div></section>
+<section class="sec">
+  <div class="wrap"><div class="prose">{body}<p style="margin-top:28px;color:var(--muted);font-size:.95rem">Son güncelleme: Aralık 2026</p></div></div>
+</section>
+</main>
+''' + footer())
+
+
 def page_404():
     links = "".join(f'<a class="other" href="{p["slug"]}.html"><b>{e(p["full"])}</b><span>{p["days"]} gün · {usd(from_price(p))}\'dan</span></a>' for p in PROGRAMS)
     return (head("Sayfa bulunamadı | Ramazan Umre Turları", "Aradığınız sayfa bulunamadı.", "404.html").replace('<meta name="description"', '<meta name="robots" content="noindex">\n<meta name="description"')
@@ -742,7 +769,7 @@ def page_404():
 
 def main():
     pages = {"index.html": page_index(), "konaklama.html": page_konaklama(), "hakkimizda.html": page_hakkimizda(),
-             "sss.html": page_sss(), "iletisim.html": page_iletisim()}
+             "sss.html": page_sss(), "iletisim.html": page_iletisim(), "kvkk.html": page_kvkk()}
     for i, p in enumerate(PROGRAMS):
         pages[p["slug"] + ".html"] = page_program(p, i)
     pages["404.html"] = page_404()
