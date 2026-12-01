@@ -28,6 +28,7 @@ SITE = {
     "ofis_tel": "+902242201188",
     "email": "ramazanumreturlari@hotmail.com",
     "adres": "Aktarhüssam Mah. Fevzi Çakmak Cad. Grup Apt. No:35 D:5, Osmangazi / Bursa",
+    "google": "https://www.google.com/maps?cid=3019149046090877909",
     "maps": "https://www.google.com/maps/search/?api=1&query=Aktarh%C3%BCssam+Mah.+Fevzi+%C3%87akmak+Cad.+No%3A35+Osmangazi+Bursa",
     "saat": "Hafta içi 09:00 – 18:00",
 }
@@ -452,6 +453,11 @@ def page_index():
     <div class="sec-head"><div class="kicker">Programlar</div><h2>Size uyan süreyi seçin</h2>
       <p>Uçak bileti, vize, otel, transferler, kahvaltı ve akşam yemeği tek fiyata dahil. Kişi başı <b>$1.300'dan</b> başlayan fiyatlarla, Ramazan umresinin en uygun seçenekleri arasında.</p></div>
     <div class="cards">{cards}</div>
+    <div class="reviews">
+      <span class="reviews__g" aria-hidden="true">G</span>
+      <p><b>Misafirlerimiz ne diyor?</b> Yeşil Turizm ile umreye gidenlerin yorumlarını Google'da okuyabilirsiniz.</p>
+      <a href="{SITE['google']}" target="_blank" rel="noopener">Yorumları Google'da okuyun →</a>
+    </div>
   </div>
 </section>
 
