@@ -58,12 +58,12 @@ EXCLUDED = ["Her türlü kişisel harcama ve otel ekstraları", "Yurt dışı ç
 NOTES = [
     "Vize alındıktan sonraki iptallerde 300 USD masraf bedeli alınır.",
     "Uçak bileti kesildikten sonraki iptallerde 250 USD bilet ceza bedeli alınır.",
-    "Vize ve havayolu şirketinin tarih ve fiyat değişiklikleri programa yansıtılır.",
+    "Vize ücretlerinde ve havayolu şirketinin tarih ya da fiyatlarında olabilecek değişiklikler programa yansıtılır.",
     "Vize ve bilet işlemleri için ödemenin tamamlanmış olması gerekir. Ödemesini tamamlayan misafirlerimiz sonradan gelen zamlardan etkilenmez.",
     "Tur dönüş tarihinden önce dönmek isteyen yolcularımızın bilet ve transfer ücretleri kendilerine aittir.",
 ]
 KIDS = [("0–2 yaş", 550), ("3–5 yaş", 900), ("6–11 yaş", 1050)]
-KIDS_NOTE = "Çocuk fiyatları yataksızdır. Çocuğunuz için ayrı yatak isterseniz programın kişi başı fiyatından 100 USD indirim yapılır."
+KIDS_NOTE = "Çocuğunuz için ayrı yatak isterseniz programın kişi başı fiyatı 100 USD indirimle uygulanır. 12 yaş ve üzeri için yetişkin fiyatı geçerlidir."
 HOTEL_MEKKE = {"name": "Hidaya Towers", "line": "Servisli otel · Maskuta durağı, Zemzem Tower arkası"}
 HOTEL_MEDINE = {"name": "Merkeziye bölgesi", "line": "Mescid-i Nebevî'ye yaklaşık 350 m, yürüme mesafesinde"}
 COMMON = ["6 umre", "Bedir ziyareti", "Taif gezisi"]
@@ -75,7 +75,7 @@ PROGRAMS = [
         "dep": D(2027, 2, 5), "move": D(2027, 2, 14), "ret": D(2027, 2, 18),
         "rooms": [(2, 1450), (3, 1350), (4, 1300)],
         "extra": [],
-        "desc": "Ramazan'ın ilk günlerini Kâbe'nin yanında karşılamak isteyenler için 14 günlük program. "
+        "desc": "Ramazan'ı Kâbe'nin yanında karşılamak isteyenler için 14 günlük program. "
                 "Mekke'de 10, Medine'de 4 gün kalırsınız; uçak, vize, sigorta, transferler ve konaklama fiyata dahildir.",
         "who": "İzin süresi kısıtlı olanlar ve Ramazan'ın başını kutsal topraklarda geçirmek isteyenler",
     },
@@ -459,7 +459,7 @@ def page_index():
 <section class="sec" id="takvim">
   <div class="wrap">
     <div class="sec-head"><div class="kicker">Ramazan takvimi</div><h2>Hangi program Ramazan'ın hangi günlerinde?</h2>
-      <p>Her çizgi bir programın gidişten dönüşe kadar olan günleri. Lacivert kısım Mekke'de, altın kısım Medine'de geçer; arkadaki açık alan Ramazan ayını, koyu alan son on geceyi gösterir.</p></div>
+      <p>Her çizgi, bir programın gidişten dönüşe kadarki günlerini gösterir. Lacivert kısım Mekke'de, altın rengi kısım Medine'de geçen günlerdir. Arkadaki açık alan Ramazan ayını, koyu alan son on geceyi gösterir.</p></div>
     {calendar(PROGRAMS)}
   </div>
 </section>
@@ -479,7 +479,7 @@ def page_index():
     <div class="why">
       <div class="why__item">{icon("shield")}<h3>Belgeli ve adresli</h3><p>{SITE['firma']}, TÜRSAB {SITE['tursab']} numaralı belgeyle çalışan, IATA ({SITE['iata']}) üyesi bir acentedir. Bursa'daki ofisimize gelip programı yüz yüze konuşabilirsiniz.</p></div>
       <div class="why__item">{icon("plane")}<h3>Fiyat baştan net</h3><p>Uçak bileti, vize, sigorta, konaklama, transferler, kahvaltı ve akşam yemeği fiyata dahil. Dahil olmayanlar ve iptal koşulları da her program sayfasında yazılı.</p></div>
-      <div class="why__item">{icon("users")}<h3>Rehber yanınızda</h3><p>Deneyimli rehberlerimiz eşliğinde 6 umrenizi yapar, Bedir ve Taif'i ziyaret edersiniz. Umre rehberi kitabı ve yol çantalarınız bizden.</p></div>
+      <div class="why__item">{icon("users")}<h3>Rehber yanınızda</h3><p>Deneyimli rehberlerimiz eşliğinde 6 umre yapar, Bedir ve Taif'i ziyaret edersiniz. Umre rehberi kitabı ve yol çantalarınız bizden.</p></div>
     </div>
   </div>
 </section>
@@ -487,7 +487,7 @@ def page_index():
 <section class="sec" id="on-kayit">
   <div class="wrap">
     <div class="sec-head"><div class="kicker">Bize ulaşın</div><h2>Yerinizi şimdiden ayırtın</h2>
-      <p>Ramazan dönemi otelleri erken doluyor. Ön kayıt bırakmanız sizi bağlamaz; ekibimiz sizi arayıp soruları cevaplar.</p></div>
+      <p>Ramazan dönemi otelleri erken doluyor. Ön kayıt bırakmanız sizi bağlamaz; ekibimiz sizi arayıp sorularınızı yanıtlar.</p></div>
     <div class="contact">{form()}{contact_info()}</div>
   </div>
 </section>
@@ -515,9 +515,9 @@ def page_program(p, i):
     notes = "".join(f"<li>{e(x)}</li>" for x in NOTES)
     steps_html = "".join(f"<li><b>{e(t)}</b><span>{e(d)}</span></li>" for t, d in steps)
     faq = [
-        ("Çocuklar için fiyat nedir?", "Yataksız çocuk fiyatları: " + ", ".join(f"{a2} {usd(v)}" for a2, v in KIDS) + ". Çocuğunuz için ayrı yatak isterseniz programın kişi başı fiyatından 100 USD indirim yapılır."),
-        ("Hangi şehirden uçabilirim?", "Uçuşlar İstanbul Sabiha Gökçen'den Cidde'ye, dönüş Medine'den İstanbul'a. Tüm Türkiye'den iç hat bağlantı imkânı var; şehrinizi ön kayıtta yazmanız yeterli."),
-        ("Vize ve sigorta için ne yapmam gerekiyor?", "Umre vizesi ve seyahat sigortası fiyata dahildir, işlemleri biz yürütürüz. Sizden geçerli bir pasaport ve istenen belgeleri isteriz."),
+        ("Çocuklar için fiyat nedir?", "Yataksız çocuk fiyatları: " + ", ".join(f"{a2} {usd(v)}" for a2, v in KIDS) + ". " + KIDS_NOTE),
+        ("Hangi şehirden uçabilirim?", "Gidiş İstanbul Sabiha Gökçen'den Cidde'ye, dönüş Medine'den İstanbul'a. Tüm Türkiye'den iç hat bağlantı imkânı var; şehrinizi ön kayıtta yazmanız yeterli."),
+        ("Vize ve sigorta için ne yapmam gerekiyor?", "Umre vizesi ve seyahat sigortası fiyata dahildir, işlemleri biz yürütürüz. Sizden dönüş tarihinden sonra en az 6 ay geçerli bir pasaport ve vize için gereken birkaç belge isteriz; listeyi kayıt sırasında iletiriz."),
         ("İptal etmek istersem ne olur?", "Vize alındıktan sonraki iptallerde 300 USD, uçak bileti kesildikten sonraki iptallerde 250 USD bilet ceza bedeli alınır. Tüm koşullar bu sayfadaki \"Önemli notlar ve iptal koşulları\" bölümünde yazılı."),
     ]
     faq_html = "".join(f"<details{' open' if k == 0 else ''}><summary>{e(q)}</summary><p>{e(ans)}</p></details>" for k, (q, ans) in enumerate(faq))
@@ -554,7 +554,7 @@ def page_program(p, i):
       <p>Odadaki kişi sayısı arttıkça kişi başı fiyat düşer. Uçak, vize, sigorta, konaklama ve transferler fiyata dahildir.</p></div>
     <div class="prices">
       <table class="ptable"><thead><tr><th>Oda</th><th style="text-align:right">Kişi başı</th></tr></thead><tbody>{rows}</tbody></table>
-      <div class="pbox"><h3>Çocuklar (yataksız)</h3><ul>{kids}</ul><p>{e(KIDS_NOTE)} 12 yaş ve üzeri için yetişkin fiyatı geçerlidir.</p></div>
+      <div class="pbox"><h3>Çocuklar (yataksız)</h3><ul>{kids}</ul><p>Çocuk fiyatları yataksızdır. {e(KIDS_NOTE)}</p></div>
     </div>
     <p class="paynote">Ödeme ve taksit seçenekleri için <a href="#" data-wa="Merhaba, {e(p['full'])} için ödeme ve taksit seçeneklerini öğrenmek istiyorum.">WhatsApp'tan bize yazın</a>.</p>
   </div>
@@ -627,7 +627,7 @@ def page_konaklama():
 <section class="sec sec--cream">
   <div class="wrap two">
     <div><div class="kicker">Medine</div><h2 style="font-size:2.2rem;margin-bottom:10px">Merkeziye bölgesi</h2>
-      <p style="color:var(--muted)">Medine otelimiz Mescid-i Nebevî'nin çevresindeki Merkeziye bölgesinde, yaklaşık 350 metre yürüme mesafesinde.</p></div>
+      <p style="color:var(--muted)">Medine otelimiz Mescid-i Nebevî'nin hemen yakınındaki Merkeziye bölgesinde; Mescid'e yaklaşık 350 metre yürüme mesafesinde.</p></div>
     <div class="facts-box"><dl>
       <dt>Oda tipleri</dt><dd>2, 3 ve 4 kişilik</dd>
       <dt>Yemek</dt><dd>Sabah kahvaltısı ve akşam yemeği</dd>
@@ -642,8 +642,8 @@ def page_konaklama():
 
 ABOUT = [
     "20 yıla yaklaşan sektör tecrübemizle, kutsal topraklara uzanan yolculuklarda bilgi, birikim ve organizasyon gücümüzü misafirlerimizin hizmetine sunuyoruz.",
-    "Ramazan Umresi organizasyonlarını yalnızca bir seyahat programı olarak değil, büyük bir sorumluluk ve emanet bilinciyle ele alıyoruz. Yolculuğun ilk hazırlık aşamasından kutsal topraklardaki konaklama ve ulaşım hizmetlerine, rehberlikten dönüş sürecine kadar her ayrıntıyı titizlikle planlıyoruz.",
-    "Mekke ve Medine’de sunulan hizmetlerin kalitesini, konaklama seçeneklerini ve organizasyon süreçlerini misafirlerimizin beklentilerini dikkate alarak şekillendiriyoruz.",
+    "Ramazan umresi organizasyonlarını yalnızca bir seyahat programı olarak değil, büyük bir sorumluluk ve emanet bilinciyle ele alıyoruz. Yolculuğun ilk hazırlık aşamasından kutsal topraklardaki konaklama ve ulaşım hizmetlerine, rehberlikten dönüş sürecine kadar her ayrıntıyı titizlikle planlıyoruz.",
+    "Mekke ve Medine'de sunulan hizmetlerin kalitesini, konaklama seçeneklerini ve organizasyon süreçlerini misafirlerimizin beklentilerini dikkate alarak şekillendiriyoruz.",
     "Bizim için başarı yalnızca bir programı tamamlamak değil; misafirlerimizin gönül rahatlığıyla ibadet edebildiği, kendilerini güvende ve değerli hissettiği bir yolculuk sunabilmektir.",
     "Geçmişten gelen tecrübemizi, gelişen turizm anlayışı ve profesyonel hizmet yaklaşımımızla birleştirerek her Ramazan döneminde daha nitelikli organizasyonlar gerçekleştirmeyi hedefliyoruz.",
     "Çünkü kutsal topraklara yapılan yolculuk, sıradan bir seyahat değil; özen, güven ve sorumluluk gerektiren özel bir yolculuktur.",
@@ -652,10 +652,10 @@ ABOUT = [
 
 def page_hakkimizda():
     paras = "".join(f"<p>{e(x)}</p>" for x in ABOUT)
-    return (head("Hakkımızda | 20 yıllık tecrübe, Yeşil Turizm güvencesi", "Ramazan Umre Turları, TÜRSAB 12281 belgeli Yeşil Turizm'in Ramazan umresi organizasyonudur.", "hakkimizda.html")
+    return (head("Hakkımızda | 20 yıla yakın tecrübe, Yeşil Turizm güvencesi", "Ramazan Umre Turları, TÜRSAB 12281 belgeli Yeşil Turizm'in Ramazan umresi organizasyonudur.", "hakkimizda.html")
             + header("hakkimizda") + f'''
 <main>
-<section class="pagehead"><div class="wrap"><h1>Hakkımızda</h1><p>20 yıllık tecrübe, güven ve sorumluluk anlayışıyla.</p></div></section>
+<section class="pagehead"><div class="wrap"><h1>Hakkımızda</h1><p>20 yıla yaklaşan tecrübe, güven ve sorumluluk anlayışıyla.</p></div></section>
 <section class="sec">
   <div class="wrap two">
     <div class="prose"><p class="lead">Kutsal yolculuklarda yanınızdayız.</p>{paras}</div>
@@ -752,7 +752,7 @@ def page_404():
     return (head("Sayfa bulunamadı | Ramazan Umre Turları", "Aradığınız sayfa bulunamadı.", "404.html").replace('<meta name="description"', '<meta name="robots" content="noindex">\n<meta name="description"')
             + header() + f'''
 <main>
-<section class="pagehead"><div class="wrap"><h1>Sayfa bulunamadı</h1><p>Aradığınız sayfa taşınmış ya da hiç olmamış olabilir.</p></div></section>
+<section class="pagehead"><div class="wrap"><h1>Sayfa bulunamadı</h1><p>Aradığınız sayfa taşınmış ya da kaldırılmış olabilir.</p></div></section>
 <section class="sec">
   <div class="wrap two">
     <div><h2 style="font-size:2rem;margin-bottom:14px">Programlarımız</h2><div class="others" style="grid-template-columns:1fr">{links}</div></div>
