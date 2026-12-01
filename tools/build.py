@@ -422,11 +422,17 @@ def ld_trip(p):
 # ─── Sayfalar ────────────────────────────────────────────────────
 # Google yorumları: Emre'nin Google Haritalar'dan seçtiği gerçek yorumlar.
 # Her biri: (isim, yıldız, tarih, metin). Liste boşsa bölüm yerine sade bir bağlantı görünür.
-REVIEWS = []
-REVIEWS_SUMMARY = None  # örn. ("4,8", 120)
-if os.environ.get("REVIEWS_DEMO"):
-    REVIEWS = [("Örnek K.", 5, "Mart 2026", "Örnek yorum metni. Gerçek yorumlar Google'dan alınıp buraya yazılacak; bu kart yalnızca tasarımı göstermek için var.")] * 5
-    REVIEWS_SUMMARY = ("4,9", 100)
+REVIEWS = [
+    ("Yeliz Y.", 5, "Ramazan umresi 2026", "Ramazan umremizi ailecek bu tur şirketiyle gerçekleştirdik ve çok memnun kaldık. Seminerde de anlatıldığı gibi bir rutin oluşturduğumuz için ulaşım ve servislerde hiçbir sıkıntı yaşamadık. Elhamdülillah bizler için huzurlu ve sorunsuz bir umre oldu."),
+    ("Ragib Ç.", 5, "2026", "Yeşil Turizm ile çıktığımız ilk umre yolculuğundan çok memnunuz. Yolculuğumuzun başından itibaren her şeyimizle yakından ilgilendi. Medine'deki Ravza randevularımızı da kendisi takip etti. Otellerimiz çok temiz ve güzel."),
+    ("Selin O.", 5, "Ramazan umresi 2026", "Çok kalabalık bir dönem olmasına rağmen organizasyon oldukça düzenliydi. Oluşturulan rutin ve program sayesinde gidip gelme ve servislerde hiçbir sıkıntı yaşamadık. Her şey planlı ve rahattı."),
+    ("Ayşenur Ş.", 5, "2026", "Mekke'de mükemmel bir 16 gün geçirdik ve şu anda Medine'ye yolundayız. Her günümüz ayrı güzel, ayrı bereketli geçti. Her şey çok güzeldi; kaldığımız otel, bize özel yapılan Türk yemekleri güzel düşünülmüş."),
+    ("Engin V.", 5, "2026", "Medine'deki otel konaklamalarından transferlere, ibadet rehberliğindeki bilgilendirmelere kadar her şey çok düzenli ve huzurlu bir şekilde ilerledi. Gönül rahatlığıyla tercih edebilirsiniz."),
+    ("Hülya Ü.", 5, "2026", "Babam ve annemi 45 günlük umreye gönderdik. Yemekler güzeldi, ayrıca Zehra hocamıza ilgisinden dolayı teşekkür ediyoruz. Yeşil Turizm farkı, herkese tavsiye ederiz."),
+    ("Irmak V.", 5, "2026", "İzmir'den ailece katıldığımız 45 günlük umre yolculuğunda kutsal topraklarda attığımız her adımda bizlere sağladığınız huzur, güven ve düzen için minnettarız."),
+    ("Metin M.", 5, "2026", "Umremizi yaptık, çok şükür. Medine ve Mekke'deki otelleri ve yemekleri çok güzel, tavsiye ediyorum. Yeşil Turizm'e çok teşekkürler."),
+]
+REVIEWS_SUMMARY = ("4,3", 72)
 
 
 def reviews_section():
@@ -441,7 +447,7 @@ def reviews_section():
     cards = "".join(f'<figure class="rv__card"><div class="rv__stars" aria-label="{n} yıldız">{star(n)}</div><blockquote>{e(t)}</blockquote><figcaption><b>{e(who)}</b><span>{e(d)} · Google</span></figcaption></figure>' for who, n, d, t in REVIEWS)
     summ = ""
     if REVIEWS_SUMMARY:
-        summ = f'''<p class="rv__sum"><span class="reviews__g" aria-hidden="true">G</span><b>{REVIEWS_SUMMARY[0]}</b> <span class="rv__stars">★★★★★</span> Google'da {REVIEWS_SUMMARY[1]} yorum</p>'''
+        summ = f'''<p class="rv__sum"><span class="reviews__g" aria-hidden="true">G</span><b>{REVIEWS_SUMMARY[0]}</b> <span class="rv__stars">★★★★☆</span> Google'da {REVIEWS_SUMMARY[1]} yorum</p>'''
     return f'''<section class="sec sec--cream" id="yorumlar">
   <div class="wrap">
     <div class="rv__head"><div class="sec-head"><div class="kicker">Yorumlar</div><h2>Misafirlerimiz ne diyor?</h2>{summ}</div>
