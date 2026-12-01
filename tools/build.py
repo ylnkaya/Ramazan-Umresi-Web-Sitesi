@@ -53,6 +53,7 @@ INCLUDED = [
     "Seyahat çantası, omuz çantası ve terlik çantası",
     "5 litre zemzem",
 ]
+INC_TOP = [0, 1, 4, 5, 7, 8]  # program sayfasında ilk görünen dahil hizmetler
 EXCLUDED = ["Her türlü kişisel harcama ve otel ekstraları", "Yurt dışı çıkış harcı", "Tur programında olmayan ekstra geziler"]
 NOTES = [
     "Vize alındıktan sonraki iptallerde 300 USD masraf bedeli alınır.",
@@ -497,7 +498,8 @@ def page_index():
 def page_program(p, i):
     rows = "".join(f"<tr><td>{n} kişilik oda</td><td>{usd(v)}</td></tr>" for n, v in p["rooms"])
     kids = "".join(f"<li><span>{a}</span><b>{usd(v)}</b></li>" for a, v in KIDS)
-    inc = "".join(f"<li>{e(x)}</li>" for x in INCLUDED)
+    inc_top = "".join(f"<li>{e(INCLUDED[k])}</li>" for k in INC_TOP)
+    inc_rest = "".join(f"<li>{e(x)}</li>" for k, x in enumerate(INCLUDED) if k not in INC_TOP)
     exc = "".join(f"<li>{e(x)}</li>" for x in EXCLUDED)
     others = "".join(f'<a class="other" href="{o["slug"]}.html"><b>{e(o["full"])}</b><span>{o["days"]} gün · Mekke {o["mekke"]} · Medine {o["medine"]} · {usd(from_price(o))}\'dan</span></a>'
                      for o in PROGRAMS if o is not p)
@@ -516,7 +518,7 @@ def page_program(p, i):
         ("Çocuklar için fiyat nedir?", "Yataksız çocuk fiyatları: " + ", ".join(f"{a2} {usd(v)}" for a2, v in KIDS) + ". Çocuğunuz için ayrı yatak isterseniz programın kişi başı fiyatından 100 USD indirim yapılır."),
         ("Hangi şehirden uçabilirim?", "Uçuşlar İstanbul Sabiha Gökçen'den Cidde'ye, dönüş Medine'den İstanbul'a. Tüm Türkiye'den iç hat bağlantı imkânı var; şehrinizi ön kayıtta yazmanız yeterli."),
         ("Vize ve sigorta için ne yapmam gerekiyor?", "Umre vizesi ve seyahat sigortası fiyata dahildir, işlemleri biz yürütürüz. Sizden geçerli bir pasaport ve istenen belgeleri isteriz."),
-        ("İptal etmek istersem ne olur?", "Vize alındıktan sonraki iptallerde 300 USD, uçak bileti kesildikten sonraki iptallerde 250 USD bilet ceza bedeli alınır. Tüm koşullar bu sayfadaki önemli notlarda yazılı."),
+        ("İptal etmek istersem ne olur?", "Vize alındıktan sonraki iptallerde 300 USD, uçak bileti kesildikten sonraki iptallerde 250 USD bilet ceza bedeli alınır. Tüm koşullar bu sayfadaki \"Önemli notlar ve iptal koşulları\" bölümünde yazılı."),
     ]
     faq_html = "".join(f"<details{' open' if k == 0 else ''}><summary>{e(q)}</summary><p>{e(ans)}</p></details>" for k, (q, ans) in enumerate(faq))
     return (head(f"{p['full']} ({p['days']} gün) | 2027 Ramazan Umresi",
@@ -543,21 +545,30 @@ def page_program(p, i):
   </div>
 </section>
 <nav class="subnav" aria-label="Sayfa içi"><div class="wrap">
-  <a href="#tarihler">Tarihler</a><a href="#akis">Akış</a><a href="#oteller">Oteller</a><a href="#fiyatlar">Fiyatlar</a><a href="#dahil">Dahil olanlar ve notlar</a><a href="#sorular">Sorular</a><a href="#on-kayit">Ön kayıt</a>
+  <a href="#fiyatlar">Fiyatlar</a><a href="#dahil">Neler dahil</a><a href="#oteller">Oteller</a><a href="#akis">Program akışı</a><a href="#sorular">Sorular</a><a href="#on-kayit">Ön kayıt</a>
 </div></nav>
 
-<section class="sec" id="tarihler">
+<section class="sec" id="fiyatlar">
   <div class="wrap">
-    <div class="sec-head"><div class="kicker">Tarihler</div><h2>{tarih(p["dep"])} – {tarih(p["ret"], True)}</h2>
-      <p>{e(p["who"])} için hazırlandı. Medine'ye {tarih(p["move"])} tarihinde geçilir.</p></div>
-    {calendar([p])}
+    <div class="sec-head"><div class="kicker">Fiyatlar</div><h2>Kişi başı fiyatlar (USD)</h2>
+      <p>Odadaki kişi sayısı arttıkça kişi başı fiyat düşer. Uçak, vize, sigorta, konaklama ve transferler fiyata dahildir.</p></div>
+    <div class="prices">
+      <table class="ptable"><thead><tr><th>Oda</th><th style="text-align:right">Kişi başı</th></tr></thead><tbody>{rows}</tbody></table>
+      <div class="pbox"><h3>Çocuklar (yataksız)</h3><ul>{kids}</ul><p>{e(KIDS_NOTE)} 12 yaş ve üzeri için yetişkin fiyatı geçerlidir.</p></div>
+    </div>
+    <p class="paynote">Ödeme ve taksit seçenekleri için <a href="#" data-wa="Merhaba, {e(p['full'])} için ödeme ve taksit seçeneklerini öğrenmek istiyorum.">WhatsApp'tan bize yazın</a>.</p>
   </div>
 </section>
 
-<section class="sec sec--cream" id="akis">
+<section class="sec sec--cream" id="dahil">
   <div class="wrap">
-    <div class="sec-head"><div class="kicker">Yolculuğun akışı</div><h2>Kalkıştan dönüşe</h2></div>
-    <ol class="steps">{steps_html}</ol>
+    <div class="sec-head"><div class="kicker">Neler dahil</div><h2>Fiyata dahil olanlar</h2></div>
+    <div class="incl">
+      <div><ul>{inc_top}</ul>
+        <details class="more-list"><summary>Diğer {len(INCLUDED) - len(INC_TOP)} hizmeti göster</summary><ul>{inc_rest}</ul></details></div>
+      <div class="no"><h3>Dahil olmayanlar</h3><ul>{exc}</ul></div>
+    </div>
+    <details class="notes-box"><summary>Önemli notlar ve iptal koşulları</summary><ul class="notes">{notes}</ul></details>
   </div>
 </section>
 
@@ -573,28 +584,16 @@ def page_program(p, i):
   </div>
 </section>
 
-<section class="sec sec--cream" id="fiyatlar">
+<section class="sec sec--cream" id="akis">
   <div class="wrap">
-    <div class="sec-head"><div class="kicker">Fiyatlar</div><h2>Kişi başı fiyatlar (USD)</h2>
-      <p>Fiyat odadaki kişi sayısına göre değişir. Uçak, vize, sigorta, konaklama ve transferler fiyata dahildir. Ödeme ve taksit seçenekleri için <a href="#" data-wa="Merhaba, {e(p['full'])} için ödeme ve taksit seçeneklerini öğrenmek istiyorum." style="color:var(--gold2);font-weight:600">WhatsApp'tan bize yazın</a>.</p></div>
-    <div class="prices">
-      <table class="ptable"><thead><tr><th>Oda</th><th style="text-align:right">Kişi başı</th></tr></thead><tbody>{rows}</tbody></table>
-      <div class="pbox"><h3>Çocuklar (yataksız)</h3><ul>{kids}</ul><p>{e(KIDS_NOTE)} 12 yaş ve üzeri için yetişkin fiyatı geçerlidir.</p></div>
-    </div>
+    <div class="sec-head"><div class="kicker">Program akışı</div><h2>{tarih(p["dep"])} – {tarih(p["ret"], True)}</h2>
+      <p>{e(p["who"])} için hazırlandı.</p></div>
+    {calendar([p])}
+    <ol class="steps" style="margin-top:36px">{steps_html}</ol>
   </div>
 </section>
 
-<section class="sec" id="dahil">
-  <div class="wrap">
-    <div class="incl">
-      <div><h3>Fiyata dahil olanlar</h3><ul>{inc}</ul></div>
-      <div class="no"><h3>Dahil olmayanlar</h3><ul>{exc}</ul>
-        <h3 style="margin-top:28px">Önemli notlar</h3><ul class="notes">{notes}</ul></div>
-    </div>
-  </div>
-</section>
-
-<section class="sec sec--cream" id="sorular">
+<section class="sec" id="sorular">
   <div class="wrap">
     <div class="sec-head"><div class="kicker">Sorular</div><h2>Bu programla ilgili sorular</h2></div>
     <div class="qa">{faq_html}</div>
@@ -602,7 +601,7 @@ def page_program(p, i):
   </div>
 </section>
 
-<section class="sec" id="on-kayit">
+<section class="sec sec--line" id="on-kayit">
   <div class="wrap">
     <div class="contact">{form(p, title=f"{p['name']} için ön kayıt", sub="Bilgilerinizi bırakın; ekibimiz sizi arayıp oda ve tarih seçeneklerini anlatsın.")}
       <div><h3 style="font-size:1.6rem;margin-bottom:14px">Diğer programlar</h3><div class="others" style="grid-template-columns:1fr">{others}</div></div>
