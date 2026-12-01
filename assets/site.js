@@ -81,6 +81,12 @@
     } else { showFabs(true); }
   }
 
+  /* Yorumlar: oklar */
+  document.querySelectorAll('.rv__nav [data-dir]').forEach(function (b) {
+    var strip = document.querySelector('.rv__strip');
+    b.addEventListener('click', function () { strip.scrollBy({ left: (+b.dataset.dir) * strip.clientWidth * 0.8, behavior: 'smooth' }); });
+  });
+
   /* Galeri: oklar + büyütme */
   document.querySelectorAll('.gal').forEach(function (g) {
     var strip = g.querySelector('.gal__strip');
