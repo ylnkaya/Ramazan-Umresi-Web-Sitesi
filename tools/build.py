@@ -493,7 +493,6 @@ def page_index():
     <div class="cards">{cards}</div>
   </div>
 </section>
-{reviews_section()}
 
 <section class="sec" id="takvim">
   <div class="wrap">
@@ -522,6 +521,8 @@ def page_index():
     </div>
   </div>
 </section>
+
+{reviews_section()}
 
 <section class="sec" id="on-kayit">
   <div class="wrap">
