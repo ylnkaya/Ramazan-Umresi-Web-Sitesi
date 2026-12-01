@@ -450,7 +450,7 @@ def page_index():
 <section class="sec" id="programlar">
   <div class="wrap">
     <div class="sec-head"><div class="kicker">Programlar</div><h2>Size uyan süreyi seçin</h2>
-      <p>Her kartta programın süresini, Mekke ve Medine'de geçen günleri ve başlangıç fiyatını görürsünüz. Ayrıntılar programın kendi sayfasında.</p></div>
+      <p>Uçak bileti, vize, otel, transferler, kahvaltı ve akşam yemeği tek fiyata dahil. Kişi başı <b>$1.300'dan</b> başlayan fiyatlarla, Ramazan umresinin en uygun seçenekleri arasında.</p></div>
     <div class="cards">{cards}</div>
   </div>
 </section>
@@ -701,7 +701,7 @@ def page_sss():
   <div class="wrap two">
     <div class="qa">{items}</div>
     <div class="facts-box"><h3 style="font-size:1.5rem;margin-bottom:8px">Sorunuzu bulamadınız mı?</h3>
-      <p style="color:var(--muted);margin-bottom:16px">WhatsApp'tan yazın, ekibimiz size dönüş yapsın.</p>
+      <p style="color:var(--muted);margin-bottom:16px">Aşı, gerekli belgeler, mahrem durumu ve Ravza ziyareti gibi konuları kayıt görüşmesinde tek tek anlatıyoruz. WhatsApp'tan yazın, ekibimiz size dönüş yapsın.</p>
       <a class="btn btn--wa" style="width:100%" href="#" data-wa="Merhaba, Ramazan Umresi hakkında bir sorum var.">{WA_SVG} WhatsApp'tan sor</a></div>
   </div>
 </section>
