@@ -104,7 +104,24 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.15;color:var(--n
 .card::after{content:'';position:absolute;inset:0}
 .card a{position:relative;z-index:1}
 @media(max-width:1000px){.cards{grid-template-columns:1fr 1fr}}
-@media(max-width:560px){.cards{grid-template-columns:1fr;gap:14px}}
+.card__price .sm{display:none}
+@media(max-width:560px){
+  .cards{grid-template-columns:1fr;gap:10px}
+  .card{display:grid;grid-template-columns:1fr auto;grid-template-areas:"top price" "split split" "lab lab";column-gap:12px;row-gap:10px;padding:16px 16px 14px;border-left:3px solid var(--gold)}
+  .card:hover{transform:none}
+  .card__top{grid-area:top;background:none;color:inherit;padding:0}
+  .card__no{color:var(--gold2);font-size:.72rem}
+  .card h3{color:var(--navy2);font-size:1.4rem;margin-top:2px}
+  .card__body{display:contents}
+  .split{grid-area:split;height:6px}
+  .split-l{grid-area:lab;font-size:.82rem}
+  .card__price{grid-area:price;align-self:center;text-align:right;margin:0;padding:0 18px 0 0;border:0;position:relative}
+  .card__price::after{content:'›';position:absolute;right:0;top:50%;transform:translateY(-55%);font-size:1.6rem;color:var(--gold2)}
+  .card__price .lg{display:none}.card__price .sm{display:inline}
+  .card__price small{font-size:.75rem}
+  .card__price b{font-size:1.55rem}
+  .card__go{display:none}
+}
 
 
 /* Ramazan takvimi */
@@ -130,6 +147,12 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.15;color:var(--n
 .tl__md{background:var(--gold);border-radius:0 11px 11px 0}
 .tl__mk i,.tl__md i{font-style:normal;font-size:.74rem;font-weight:600;padding:0 10px;white-space:nowrap}
 .tl__mk i{color:#fff}.tl__md i{color:var(--navy3)}
+.tl__has{list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px;margin:-4px 0 6px;font-size:.82rem}
+.tl__has li{display:flex;align-items:center;gap:5px}
+.tl__has .y{color:var(--navy2);font-weight:500}
+.tl__has .y::before{content:'✓';display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--navy);color:var(--gold);font-size:.66rem}
+.tl__has .n{color:#A39C90}
+.tl__has .n::before{content:'';display:inline-block;width:14px;height:14px;border-radius:50%;border:1.5px solid #CFC8BB}
 @media(max-width:640px){.tl{padding:16px}.tl__grid{grid-template-columns:minmax(0,1fr);gap:6px}.tl__pad{display:none}.tl__name{margin-top:10px}.tl__top{font-size:.66rem}.tl__top .t{display:none}.tl__md i{display:none}}
 
 /* Galeri */
@@ -295,15 +318,25 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.15;color:var(--n
 @media(max-width:860px){.ftr__grid{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.ftr__grid{grid-template-columns:1fr}}
 
-/* Sabit WhatsApp / Ara (telefon) */
-.dock{display:none}
+/* Yüzen WhatsApp / Ara düğmeleri */
+.fabs{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:90;display:flex;flex-direction:column;align-items:flex-end;gap:12px;
+  opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .35s,transform .35s}
+.fabs.show{opacity:1;transform:none;pointer-events:auto}
+.fab{display:flex;align-items:center;justify-content:center;border-radius:999px;box-shadow:0 10px 26px rgba(10,18,38,.28);transition:transform .2s}
+.fab:active{transform:scale(.94)}
+.fab--call{width:48px;height:48px;background:var(--navy2);color:var(--gold);border:1px solid rgba(201,168,96,.45)}
+.fab--call .ico{width:22px;height:22px}
+.fab--wa{position:relative;height:58px;min-width:58px;background:var(--wa);color:#fff;padding:0 17px;gap:0}
+.fab--wa::before{content:'';position:absolute;inset:0;border-radius:inherit;border:2px solid var(--wa);animation:ring 2.8s ease-out infinite;pointer-events:none}
+@keyframes ring{0%{transform:scale(1);opacity:.7}70%,100%{transform:scale(1.35);opacity:0}}
+.fab__ic{display:flex;width:24px;height:24px}
+.fab__ic svg{width:24px;height:24px}
+.fab__label{max-width:0;overflow:hidden;white-space:nowrap;font-weight:600;font-size:.95rem;transition:max-width .45s ease,margin .45s ease}
+.fabs.tease .fab__label{max-width:120px;margin-right:10px}
+@media(hover:hover){.fab--wa:hover .fab__label{max-width:120px;margin-right:10px}}
+@media(min-width:761px){.fab--call{display:none}}
+@media (prefers-reduced-motion:reduce){.fab--wa::before{animation:none}.fabs,.fab__label{transition:none}}
 @media(max-width:760px){
-  .dock{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:90;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(255,253,249,.96);border-top:1px solid var(--line);backdrop-filter:blur(8px)}
-  .dock .btn{min-height:48px;font-size:.95rem}
-  .dock .ico{width:22px;height:22px;color:currentColor}
-  body{padding-bottom:72px}
   .sec{padding:56px 0}
   .sec-head{margin-bottom:28px}
 }
-@media(min-width:761px){.fab{position:fixed;right:22px;bottom:22px;z-index:90;width:58px;height:58px;border-radius:50%;background:var(--wa);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.2)}}
-@media(max-width:760px){.fab{display:none}}

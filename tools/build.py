@@ -269,11 +269,10 @@ def footer(wa_text="Merhaba, Ramazan Umresi programları hakkında bilgi almak i
     </div>
   </div>
 </footer>
-<div class="dock">
-  <a class="btn btn--wa" href="#" data-wa="{e(wa_text)}">{WA_SVG} WhatsApp</a>
-  <a class="btn btn--gold" href="tel:{SITE['wa_tel']}">{icon("phone", "ico")} Ara</a>
+<div class="fabs">
+  <a class="fab fab--call" href="tel:{SITE['wa_tel']}" aria-label="Bizi arayın">{icon("phone", "ico")}</a>
+  <a class="fab fab--wa" href="#" data-wa="{e(wa_text)}" aria-label="WhatsApp ile yazın"><span class="fab__label">Bize yazın</span><span class="fab__ic">{WA_SVG}</span></a>
 </div>
-<a class="fab" href="#" data-wa="{e(wa_text)}" aria-label="WhatsApp ile yazın"><span style="color:#fff">{WA_SVG}</span></a>
 <script src="assets/site.js?v={ver("assets/site.js")}"></script>
 </body>
 </html>
@@ -318,6 +317,14 @@ def form(program=None, title="Ön kayıt bırakın", sub="Bilgilerinizi bırakı
 </form>'''
 
 
+def coverage(p):
+    kadir = RAMAZAN["start"] + dt.timedelta(days=25)  # 27. gece (yaklaşık)
+    items = [("Ramazan'ın ilk günü", p["dep"] <= RAMAZAN["start"]),
+             ("Kadir Gecesi Mekke'de", p["dep"] <= kadir < p["move"]),
+             ("Bayram Mekke'de", p["dep"] <= RAMAZAN["bayram"] <= p["move"])]
+    return "".join(f'<li class="{"y" if ok else "n"}">{e(t)}</li>' for t, ok in items)
+
+
 def calendar(progs, legend=True):
     r0, r10, bay = pos(RAMAZAN["start"]), pos(RAMAZAN["last10"]), pos(RAMAZAN["bayram"])
     zones = (f'<span class="tl__ram" style="left:{r0}%;width:{bay - r0}%"></span>'
@@ -335,7 +342,8 @@ def calendar(progs, legend=True):
         rows += (f'<div class="tl__name">{label}<small>{tarih(p["dep"])} – {tarih(p["ret"])} · {p["days"]} gün</small></div>'
                  f'<div class="tl__track" role="img" aria-label="{e(p["full"])}: {tarih(p["dep"])} gidiş, {tarih(p["move"])} Medine\'ye geçiş, {tarih(p["ret"])} dönüş">{zones}'
                  f'<span class="tl__mk" style="left:{a}%;width:{m - a}%"><i>Mekke {p["mekke"]}</i></span>'
-                 f'<span class="tl__md" style="left:{m}%;width:{z - m}%"><i>Medine {p["medine"]}</i></span></div>')
+                 f'<span class="tl__md" style="left:{m}%;width:{z - m}%"><i>Medine {p["medine"]}</i></span></div>'
+                 f'<div class="tl__pad"></div><ul class="tl__has">{coverage(p)}</ul>')
     leg = ('<div class="tl__legend"><span><i class="mk"></i>Mekke</span><span><i class="md"></i>Medine</span>'
            '<span><i class="ram"></i>Ramazan</span><span><i class="ten"></i>Son on gece</span></div>') if legend else ""
     return f'''<div class="tl">
@@ -356,7 +364,7 @@ def card(p):
   <div class="card__body">
     <div class="split" aria-hidden="true"><i class="mk" style="width:{pct}%"></i><i class="md" style="width:{100 - pct}%"></i></div>
     <div class="split-l"><span>Mekke {a} gün</span><span>Medine {b} gün</span></div>
-    <div class="card__price"><small>Kişi başı başlangıç fiyatı</small><b>{usd(from_price(p))}<small>'dan</small></b></div>
+    <div class="card__price"><small><span class="lg">Kişi başı başlangıç fiyatı</span><span class="sm">kişi başı</span></small><b>{usd(from_price(p))}<small>'dan</small></b></div>
     <span class="card__go">Programı incele →</span>
   </div>
 </a>'''
