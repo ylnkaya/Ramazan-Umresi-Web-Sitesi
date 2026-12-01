@@ -65,6 +65,22 @@
     a.target = '_blank'; a.rel = 'noopener';
   });
 
+  /* Yüzen WhatsApp / Ara: giriş ekranı geçilince belirir, ilk seferde etiketi kısa süre gösterir */
+  var fabs = document.querySelector('.fabs');
+  if (fabs) {
+    var hero = document.querySelector('.hero'), teased = false;
+    var showFabs = function (on) {
+      fabs.classList.toggle('show', on);
+      if (on && !teased) {
+        teased = true; fabs.classList.add('tease');
+        setTimeout(function () { fabs.classList.remove('tease'); }, 3500);
+      }
+    };
+    if (hero && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) { showFabs(en[0].intersectionRatio < 0.35); }, { threshold: [0, 0.35, 1] }).observe(hero);
+    } else { showFabs(true); }
+  }
+
   /* Galeri: oklar + büyütme */
   document.querySelectorAll('.gal').forEach(function (g) {
     var strip = g.querySelector('.gal__strip');
