@@ -33,7 +33,6 @@ SITE = {
     "google": "https://www.google.com/maps?cid=3019149046090877909",
     "maps": "https://www.google.com/maps/search/?api=1&query=Aktarh%C3%BCssam+Mah.+Fevzi+%C3%87akmak+Cad.+No%3A35+Osmangazi+Bursa",
     "saat": "Hafta içi 09:00 – 18:00",
-    "gmaps": "https://www.google.com/maps?cid=3019149046090877909",  # Yeşil Turizm Google profili
 }
 
 # Bilgiler Yeşil Turizm'in 2027 Ramazan umresi broşürlerinden alınmıştır.
