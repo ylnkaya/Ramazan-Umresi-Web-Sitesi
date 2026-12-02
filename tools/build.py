@@ -288,7 +288,9 @@ def head(title, desc, path, og_img="images/genel/og-kapak.jpg", preload=None, ld
 <meta name="description" content="{e(desc)}">
 <meta name="robots" content="{robots}">
 <meta name="theme-color" content="#0F1A33">
+<link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="canonical" href="{SITE['url']}{path}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="tr_TR">
@@ -313,7 +315,7 @@ def header(active="", cta="index.html#on-kayit"):
     mlinks = '<a href="index.html">Ana Sayfa</a>' + "".join(f'<a href="{h}">{t}</a>' for h, t, k in NAV)
     return f'''<header class="hdr">
   <div class="wrap">
-    <a class="logo" href="index.html" aria-label="Ana Sayfa">{logo("lg-h")}</a>
+    <a class="logo" href="index.html">{logo("lg-h")}</a>
     <nav class="nav" aria-label="Ana menü">{links}</nav>
     <a class="btn btn--gold hdr__cta" href="{cta}">Ön kayıt</a>
     <button class="burger" type="button" aria-label="Menü" aria-expanded="false" aria-controls="mnav"><span></span></button>
@@ -330,16 +332,16 @@ def footer(wa_text="Merhaba, Ramazan umresi programları hakkında bilgi almak i
   <div class="wrap">
     <div class="ftr__grid">
       <div class="ftr__brand">
-        <a class="logo" href="index.html" aria-label="Ana Sayfa">{logo("lg-f")}</a>
+        <a class="logo" href="index.html">{logo("lg-f")}</a>
         <p>Ramazan umresi organizasyonları {SITE['firma']} tarafından düzenlenir.</p>
         <a class="badge" href="{SITE['tursab_url']}" target="_blank" rel="noopener" title="Belge numaramızı TÜRSAB'ın sitesinde sorgulayın">TÜRSAB Belge No: {SITE['tursab']} ↗</a> <span class="badge">IATA {SITE['iata']}</span>
       </div>
-      <div><h4>Programlar</h4><ul>{progs}<li><a href="ramazan-umresi-fiyatlari.html">Fiyat Karşılaştırma</a></li><li><a href="ramazan-umresi-fiyatlari.html#hesapla">Fiyat Hesaplama</a></li></ul></div>
-      <div><h4>Rehber</h4><ul>{rehber}</ul></div>
-      <div><h4>Kurumsal</h4><ul>
+      <div><h2>Programlar</h2><ul>{progs}<li><a href="ramazan-umresi-fiyatlari.html">Fiyat Karşılaştırma</a></li><li><a href="ramazan-umresi-fiyatlari.html#hesapla">Fiyat Hesaplama</a></li></ul></div>
+      <div><h2>Rehber</h2><ul>{rehber}</ul></div>
+      <div><h2>Kurumsal</h2><ul>
         <li><a href="hakkimizda.html">Hakkımızda</a></li><li><a href="konaklama.html">Konaklama</a></li>
         <li><a href="sss.html">Sık Sorulanlar</a></li><li><a href="iletisim.html">İletişim</a></li><li><a href="kvkk.html">KVKK Aydınlatma Metni</a></li></ul></div>
-      <div><h4>İletişim</h4><ul>
+      <div><h2>İletişim</h2><ul>
         <li><a href="#" data-wa="{e(wa_text)}">WhatsApp: {SITE['wa_show']}</a></li>
         <li><a href="mailto:{SITE['email']}">{email_wbr()}</a></li>
         <li>{e(SITE['adres'])}</li></ul></div>
@@ -352,7 +354,7 @@ def footer(wa_text="Merhaba, Ramazan umresi programları hakkında bilgi almak i
 </footer>
 <div class="fabs">
   <a class="fab fab--call" href="tel:{SITE['wa_tel']}" aria-label="Bizi arayın">{icon("phone", "ico")}</a>
-  <a class="fab fab--wa" href="#" data-wa="{e(wa_text)}" aria-label="WhatsApp ile yazın"><span class="fab__label">Bize yazın</span><span class="fab__ic">{WA_SVG}</span></a>
+  <a class="fab fab--wa" href="#" data-wa="{e(wa_text)}" aria-label="WhatsApp'tan bize yazın"><span class="fab__label">Bize yazın</span><span class="fab__ic">{WA_SVG}</span></a>
 </div>
 <script src="assets/site.js?v={ver("assets/site.js")}"></script>
 </body>
@@ -364,7 +366,7 @@ def plabel(p):
     return f'Program {p["no"]} · {p["name"]} · {p["days"]} gün (Mekke {p["mekke"]} + Medine {p["medine"]})'
 
 
-def form(program=None, title="Ön kayıt bırakın", sub="Bilgilerinizi bırakın, ekibimiz sizi arayıp programı ve kayıt adımlarını anlatsın."):
+def form(program=None, title="Ön kayıt bırakın", hl="h3", sub="Bilgilerinizi bırakın, ekibimiz sizi arayıp programı ve kayıt adımlarını anlatsın."):
     if program:
         prog_field = ""
         attr = f' data-program="{e(plabel(program))}"'
@@ -375,7 +377,7 @@ def form(program=None, title="Ön kayıt bırakın", sub="Bilgilerinizi bırakı
         attr = ""
     pid = program["slug"] if program else "genel"
     return f'''<form class="form" data-wa-form{attr} novalidate>
-  <h3>{title}</h3>
+  <{hl}>{title}</{hl}>
   <p>{sub}</p>
   <div class="f-row">
     <div class="f"><label for="ad-{pid}">Ad Soyad *</label><input id="ad-{pid}" name="ad" autocomplete="name" required></div>
@@ -505,12 +507,17 @@ def prog_links(progs):
                    f'{tarih(x["dep"])} – {tarih(x["ret"])}, {usd(from_price(x))}\'dan.</span></a>' for x in progs)
 
 
+def org_ref():
+    # ana sayfadaki TravelAgency kaydına bağlanan kısa kayıt (Google eksik alan uyarısı vermesin diye Organization)
+    return {"@type": "Organization", "@id": SITE["url"] + "#acente", "name": SITE["name"], "url": SITE["url"]}
+
+
 def ld_article(headline, path, published="2026-12-02"):
     return {"@context": "https://schema.org", "@type": "Article", "headline": headline, "inLanguage": "tr-TR",
             "datePublished": published, "dateModified": dt.date.today().isoformat(),
             "image": SITE["url"] + "images/genel/og-kapak.jpg",
             "author": {"@type": "Organization", "name": SITE["firma"]},
-            "publisher": {"@type": "TravelAgency", "name": SITE["name"], "url": SITE["url"]},
+            "publisher": org_ref(),
             "mainEntityOfPage": SITE["url"] + path}
 
 
@@ -525,7 +532,7 @@ def contact_info():
 
 def ld_agency():
     return {
-        "@context": "https://schema.org", "@type": "TravelAgency",
+        "@context": "https://schema.org", "@type": "TravelAgency", "@id": SITE["url"] + "#acente",
         "name": SITE["name"], "url": SITE["url"], "image": SITE["url"] + "images/genel/og-kapak.jpg",
         "logo": SITE["url"] + "images/favicon.svg",
         "description": "Yeşil Turizm güvencesiyle 2027 Ramazan umresi turları: 14, 20 ve 42 günlük programlar.",
@@ -536,7 +543,7 @@ def ld_agency():
         "contactPoint": {"@type": "ContactPoint", "telephone": SITE["wa_tel"], "contactType": "customer service", "availableLanguage": "Turkish"},
         "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "TouristTrip", "name": p["full"], "url": SITE["url"] + p["slug"] + ".html"},
                         "price": from_price(p), "priceCurrency": "USD"} for p in PROGRAMS],
-        "parentOrganization": {"@type": "TravelAgency", "name": SITE["firma"], "sameAs": [SITE["google"]]},
+        "parentOrganization": {"@type": "Organization", "name": SITE["firma"], "sameAs": [SITE["google"]]},
         "address": {"@type": "PostalAddress", "streetAddress": "Aktarhüssam Mah. Fevzi Çakmak Cad. Grup Apt. No:35 D:5",
                     "addressLocality": "Osmangazi", "addressRegion": "Bursa", "addressCountry": "TR"},
         "identifier": [{"@type": "PropertyValue", "propertyID": "TÜRSAB", "value": SITE["tursab"]},
@@ -546,7 +553,7 @@ def ld_agency():
 
 def ld_website():
     return {"@context": "https://schema.org", "@type": "WebSite", "name": SITE["name"], "alternateName": "Ramazan Umresi",
-            "url": SITE["url"], "inLanguage": "tr-TR", "publisher": {"@type": "TravelAgency", "name": SITE["name"], "url": SITE["url"]}}
+            "url": SITE["url"], "inLanguage": "tr-TR", "publisher": org_ref()}
 
 
 def ld_programs():
@@ -570,7 +577,7 @@ def ld_trip(p):
     return {
         "@context": "https://schema.org", "@type": "TouristTrip",
         "name": p["full"], "description": p["desc"], "url": SITE["url"] + p["slug"] + ".html",
-        "touristType": "Umre", "provider": {"@type": "TravelAgency", "name": SITE["name"], "url": SITE["url"]},
+        "touristType": "Umre", "provider": org_ref(),
         "itinerary": {"@type": "ItemList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "item": {"@type": "City", "name": "Mekke"}},
             {"@type": "ListItem", "position": 2, "item": {"@type": "City", "name": "Medine"}}]},
@@ -965,7 +972,7 @@ def page_sss():
 <section class="sec">
   <div class="wrap two">
     <div class="qa">{items}</div>
-    <div class="facts-box"><h3 style="font-size:1.5rem;margin-bottom:8px">Sorunuzu bulamadınız mı?</h3>
+    <div class="facts-box"><h2 style="font-size:1.5rem;margin-bottom:8px">Sorunuzu bulamadınız mı?</h2>
       <p style="color:var(--muted);margin-bottom:16px">Aşı, gerekli belgeler, mahrem durumu ve Ravza ziyareti gibi konuları kayıt görüşmesinde tek tek anlatıyoruz. WhatsApp'tan yazın, ekibimiz size dönüş yapsın.</p>
       <a class="btn btn--wa" style="width:100%" href="#" data-wa="Merhaba, Ramazan umresi hakkında bir sorum var.">{WA_SVG} WhatsApp'tan sor</a></div>
   </div>
@@ -980,7 +987,7 @@ def page_iletisim():
 <main>
 <section class="pagehead"><div class="wrap"><h1>İletişim</h1><p>WhatsApp'tan yazın, arayın ya da Bursa'daki ofisimize gelin.</p></div></section>
 <section class="sec" id="on-kayit">
-  <div class="wrap contact">{form()}{contact_info()}</div>
+  <div class="wrap contact">{form(hl="h2")}{contact_info()}</div>
 </section>
 </main>
 ''' + footer())
@@ -1067,7 +1074,7 @@ def page_rehber():
                "inLanguage": "tr-TR", "datePublished": "2026-12-01", "dateModified": dt.date.today().isoformat(),
                "image": SITE["url"] + "images/genel/og-kapak.jpg",
                "author": {"@type": "Organization", "name": SITE["firma"]},
-               "publisher": {"@type": "TravelAgency", "name": SITE["name"], "url": SITE["url"]},
+               "publisher": org_ref(),
                "mainEntityOfPage": url}
     return (head("2027 Ramazan Umresi Rehberi | Tarihler, Kadir Gecesi, Program Seçimi",
                  "2027 Ramazan umresi rehberi: Ramazan ne zaman başlıyor, Kadir Gecesi hangi gün, hangi program size uygun, fiyatı ne belirler, yanınıza neler almalısınız.",
