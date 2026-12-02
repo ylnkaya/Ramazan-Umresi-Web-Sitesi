@@ -564,8 +564,6 @@ def hero_slides():
         slides += (f'<div class="hero__slide{on}"{hid}><{tag} class="hero__title"><span class="hero__eyebrow">{h["eyebrow"]}</span> {h["title"]}</{tag}>'
                    f'<p>{e(h["text"])}</p></div>')
         dots += f'<button type="button" class="{on.strip()}" aria-label="{k + 1}. görsel"><i></i></button>'
-    progs = "".join(f'<a href="{p["slug"]}.html"><small>Program {p["no"]} · {p["days"]} gün</small><b>{e(p["name"])}</b>'
-                    f'<span>{usd(from_price(p))}\'dan</span></a>' for p in PROGRAMS)
     return f'''<section class="hero" data-hero>
   <div class="hero__bgs" aria-hidden="true">{bgs}</div>
   <div class="wrap">
@@ -577,7 +575,6 @@ def hero_slides():
       </div>
       <div class="hero__dots" role="group" aria-label="Giriş görselleri">{dots}</div>
     </div>
-    <nav class="hero__progs" aria-label="Programlar">{progs}</nav>
   </div>
 </section>'''
 
