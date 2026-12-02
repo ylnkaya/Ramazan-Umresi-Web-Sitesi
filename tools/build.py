@@ -177,6 +177,17 @@ def wa_links(page):
     return re.sub(r'href="#" data-wa="([^"]*)"', fix, page)
 
 
+def webp_pictures(page):
+    """Yanında .webp kopyası olan .jpg görselleri <picture> içine alır (kopyaları tools/webp.py üretir).
+    WebP destekleyen tarayıcı daha hafif kopyayı, eski tarayıcılar .jpg'yi indirir."""
+    def fix(m):
+        src = m.group(1)
+        if not os.path.exists(os.path.join(ROOT, src[:-4] + ".webp")):
+            return m.group(0)
+        return f'<picture><source srcset="{src[:-4]}.webp" type="image/webp">{m.group(0)}</picture>'
+    return re.sub(r'<img [^>]*?src="(images/[^"]+\.jpg)"[^>]*>', fix, page)
+
+
 def usd(n):
     return "$" + f"{n:,}".replace(",", ".")
 
@@ -252,9 +263,6 @@ def head(title, desc, path, og_img="images/genel/og-kapak.jpg", preload=None, ld
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="2027 Ramazan Umresi, Kâbe">
 <meta name="twitter:card" content="summary_large_image">{pre}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css?v={ver("assets/site.css")}">{lds}
 </head>
 <body>
@@ -420,8 +428,8 @@ def card(p):
 </article>'''
 
 
-def gallery(items, title_hint=True):
-    figs = "".join(f'<button class="gal__item" type="button"><img src="images/otel/{f}" alt="{e(a if a.startswith("Hidaya") else "Hidaya Towers, Mekke: " + a[0].lower() + a[1:])}" data-cap="{e(a)}" loading="{"eager" if k < 3 else "lazy"}" decoding="async"><span>{e(a)}</span></button>' for k, (f, a) in enumerate(items))
+def gallery(items, title_hint=True, eager=3):
+    figs = "".join(f'<button class="gal__item" type="button"><img src="images/otel/{f}" alt="{e(a if a.startswith("Hidaya") else "Hidaya Towers, Mekke: " + a[0].lower() + a[1:])}" data-cap="{e(a)}" loading="{"eager" if k < eager else "lazy"}" decoding="async"><span>{e(a)}</span></button>' for k, (f, a) in enumerate(items))
     hint = '<p class="gal__hint">Yana kaydırarak tüm fotoğrafları görebilir, büyütmek için dokunabilirsiniz.</p>' if title_hint else ""
     return f'''<div class="gal">
   <div class="gal__nav"><button type="button" data-dir="-1" aria-label="Önceki fotoğraflar">←</button><button type="button" data-dir="1" aria-label="Sonraki fotoğraflar">→</button></div>
@@ -556,9 +564,16 @@ def hero_slides():
     for k, h in enumerate(HERO_SLIDES):
         on = " is-on" if k == 0 else ""
         d, m = f"/images/genel/{h['bg']}.jpg", f"/images/genel/{h['bg']}-mobil.jpg"
-        # ilk görsel hemen, diğerleri sayfa yüklendikten sonra gelir
-        bgs += (f'<div class="hero__bg{on}" style="--bg:url(\'{d}\');--bgm:url(\'{m}\')"></div>' if k == 0
-                else f'<div class="hero__bg" data-bg="{d}" data-bgm="{m}"></div>')
+        # ilk görsel <picture> ile hemen gelir (telefonda dikey kesim, WebP destekleyene .webp);
+        # diğerleri sayfa yüklendikten sonra arka plan olarak yüklenir (site.js)
+        if k == 0:
+            bgs += (f'<div class="hero__bg{on}"><picture>'
+                    f'<source media="(max-width: 700px)" srcset="{m[:-4]}.webp" type="image/webp">'
+                    f'<source media="(max-width: 700px)" srcset="{m}">'
+                    f'<source srcset="{d[:-4]}.webp" type="image/webp">'
+                    f'<img src="{d}" alt="" fetchpriority="high" decoding="async"></picture></div>')
+        else:
+            bgs += f'<div class="hero__bg" data-bg="{d}" data-bgm="{m}"></div>'
         tag = "h1" if k == 0 else "p"
         hid = "" if k == 0 else ' aria-hidden="true"'
         slides += (f'<div class="hero__slide{on}"{hid}><{tag} class="hero__title"><span class="hero__eyebrow">{h["eyebrow"]}</span> {h["title"]}</{tag}>'
@@ -587,7 +602,7 @@ def page_index():
     cards = "".join(card(p) for p in PROGRAMS)
     return (head("2027 Ramazan Umresi Turları ve Fiyatları | Ramazan Umre Turları",
                  f"2027 Ramazan umresi turları: 14, 20 ve 42 günlük programlar, 5 Şubat'tan itibaren gidiş. Kişi başı {usd(min(from_price(p) for p in PROGRAMS))}'dan başlayan fiyatlar; uçak, vize ve otel dahil.",
-                 "", preload=[("images/genel/kaaba-night-mobil.jpg", "(max-width: 700px)"), ("images/genel/kaaba-night.jpg", "(min-width: 701px)")],
+                 "",
                  ld=[ld_agency(), ld_website(), ld_programs()])
             + header() + f'''
 <main>
@@ -619,7 +634,7 @@ def page_index():
   <div class="wrap">
     <div class="sec-head"><div class="kicker">Konaklama</div><h2>Mekke'de Hidaya Towers</h2>
       <p>Bütün programlarımızda Mekke'de Hidaya Towers'ta konaklıyoruz.</p>{HOTEL_FACTS}</div>
-    {gallery(HOTEL_PHOTOS)}
+    {gallery(HOTEL_PHOTOS, eager=0)}
     <p style="margin-top:18px"><a class="btn btn--line-dark" href="konaklama.html">Konaklama ayrıntıları</a></p>
   </div>
 </section>
@@ -1099,7 +1114,7 @@ def main():
     pages["404.html"] = page_404()
     for name, content in pages.items():
         with open(os.path.join(ROOT, name), "w", encoding="utf-8") as f:
-            f.write(wa_links(content))
+            f.write(webp_pictures(wa_links(content)))
         print("yazıldı:", name)
     urls = [k for k in pages if k != "404.html"]
     today = dt.date.today().isoformat()
