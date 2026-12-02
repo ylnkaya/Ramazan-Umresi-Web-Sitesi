@@ -566,6 +566,8 @@ def hero_slides():
         dots += f'<button type="button" class="{on.strip()}" aria-label="{k + 1}. görsel"><i></i></button>'
     return f'''<section class="hero" data-hero>
   <div class="hero__bgs" aria-hidden="true">{bgs}</div>
+  <button type="button" class="hero__arrow hero__arrow--prev" data-dir="-1" aria-label="Önceki görsel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button type="button" class="hero__arrow hero__arrow--next" data-dir="1" aria-label="Sonraki görsel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
   <div class="wrap">
     <div class="hero__body">
       <div class="hero__slides">{slides}</div>
@@ -574,9 +576,7 @@ def hero_slides():
         <a class="btn btn--line" href="#" data-wa="Merhaba, 2027 Ramazan umresi hakkında bilgi almak istiyorum.">{WA_SVG} WhatsApp'tan sor</a>
       </div>
       <div class="hero__nav">
-        <button type="button" class="hero__arrow" data-dir="-1" aria-label="Önceki görsel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
         <div class="hero__dots" role="group" aria-label="Giriş görselleri">{dots}</div>
-        <button type="button" class="hero__arrow" data-dir="1" aria-label="Sonraki görsel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
     </div>
   </div>

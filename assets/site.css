@@ -78,15 +78,18 @@ body{font-variant-numeric:lining-nums}
 .hero__slide.is-on{opacity:1;visibility:visible;transform:none;transition:opacity .9s .25s,transform .9s .25s,visibility 0s}
 .hero__slide p{margin-bottom:28px}
 .hero__nav{display:flex;align-items:center;gap:12px;margin-top:26px}
-.hero__arrow{width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(255,255,255,.45);color:#fff;display:flex;align-items:center;justify-content:center;transition:background .2s,border-color .2s,color .2s}
-.hero__arrow:hover{background:var(--gold);border-color:var(--gold);color:var(--navy3)}
-.hero__arrow svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.hero__arrow{position:absolute;z-index:3;top:calc(50% + var(--hdr) / 2);transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(10,18,38,.18);color:rgba(255,255,255,.55);display:flex;align-items:center;justify-content:center;transition:background .25s,border-color .25s,color .25s}
+.hero__arrow--prev{left:20px}
+.hero__arrow--next{right:20px}
+.hero__arrow:hover,.hero__arrow:focus-visible{background:rgba(10,18,38,.45);border-color:rgba(255,255,255,.6);color:#fff}
+.hero__arrow svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:701px) and (max-width:1279px){.hero .wrap{padding:0 84px}}
 .hero__dots{display:flex;gap:6px}
 .hero__dots button{width:46px;height:24px;display:flex;align-items:center}
 .hero__dots i{position:relative;display:block;width:100%;height:3px;border-radius:2px;background:rgba(255,255,255,.28);overflow:hidden}
 .hero__dots i::after{content:'';position:absolute;inset:0 auto 0 0;width:0;background:var(--gold)}
 .hero__dots .is-on i::after{animation:heroFill 7s linear forwards}
-.hero__slides:hover~.hero__nav .is-on i::after,.hero__nav:hover .is-on i::after,.hero__body:focus-within .hero__dots .is-on i::after{animation-play-state:paused}
+.hero__slides:hover~.hero__nav .is-on i::after,.hero__nav:hover .is-on i::after,.hero__arrow:hover~.wrap .hero__dots .is-on i::after,.hero__arrow:focus-visible~.wrap .hero__dots .is-on i::after,.hero__body:focus-within .hero__dots .is-on i::after{animation-play-state:paused}
 @keyframes heroFill{to{width:100%}}
 @media (prefers-reduced-motion:reduce){.hero__bg,.hero__slide,.hero__slide.is-on{transition:none}.hero__dots .is-on i::after{animation:none;width:100%}}
 .hero__eyebrow{display:block;font-family:var(--sans);line-height:1.65;font-size:.85rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
@@ -104,7 +107,7 @@ body{font-variant-numeric:lining-nums}
   .hero__eyebrow{margin-bottom:10px}
   .hero__slide p{font-size:1.02rem;margin-bottom:22px}
   .hero__nav{margin-top:18px}
-  .hero__arrow{width:36px;height:36px}
+  .hero__arrow{display:none}
 }
 .trust{position:relative;background:var(--cream);color:var(--text)}
 .trust ul{list-style:none;display:grid;grid-template-columns:repeat(4,1fr)}
