@@ -3,7 +3,13 @@
   var WA = '905404454443';
   /* Ön kayıtların e-posta kopyası (FormSubmit, ücretsiz). İlk gönderimde bu adrese bir onay e-postası gelir; onaylandıktan sonra kayıtlar e-postaya da düşer. */
   var MAIL = 'https://formsubmit.co/ajax/ramazanumreturlari@hotmail.com';
-  function waUrl(text) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text); }
+  /* Hazır mesajların başına sitenin adı eklenir; mesajın siteden geldiği konuşmada anlaşılır (build.py wa_tag ile aynı) */
+  function waTag(text) {
+    var rest = /^Merhaba,/.test(text) ? text.slice(8).trim() : text.trim();
+    if (rest) rest = rest.charAt(0).toLocaleUpperCase('tr-TR') + rest.slice(1);
+    return ('Merhaba, ramazanumreturlari.com\'dan yazıyorum. ' + rest).trim();
+  }
+  function waUrl(text) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(waTag(text)); }
 
   /* Şehir alanı: yazdıkça 81 il önerilir */
   var ILLER = ['Adana','Adıyaman','Afyonkarahisar','Ağrı','Aksaray','Amasya','Ankara','Antalya','Ardahan','Artvin','Aydın','Balıkesir','Bartın','Batman','Bayburt','Bilecik','Bingöl','Bitlis','Bolu','Burdur','Bursa','Çanakkale','Çankırı','Çorum','Denizli','Diyarbakır','Düzce','Edirne','Elazığ','Erzincan','Erzurum','Eskişehir','Gaziantep','Giresun','Gümüşhane','Hakkari','Hatay','Iğdır','Isparta','İstanbul','İzmir','Kahramanmaraş','Karabük','Karaman','Kars','Kastamonu','Kayseri','Kilis','Kırıkkale','Kırklareli','Kırşehir','Kocaeli','Konya','Kütahya','Malatya','Manisa','Mardin','Mersin','Muğla','Muş','Nevşehir','Niğde','Ordu','Osmaniye','Rize','Sakarya','Samsun','Siirt','Sinop','Sivas','Şanlıurfa','Şırnak','Tekirdağ','Tokat','Trabzon','Tunceli','Uşak','Van','Yalova','Yozgat','Zonguldak','Yurt dışı'];
@@ -145,7 +151,10 @@
     function show(i) {
       cur = (i + items.length) % items.length;
       var im = items[cur].querySelector('img');
-      lb.querySelector('img').src = im.currentSrc || im.src; lb.querySelector('img').alt = im.alt;
+      /* data-full: ızgarada küçük kesim görünür, görüntüleyicide tam boy (tarayıcı .webp seçtiyse .webp) açılır */
+      var full = im.getAttribute('data-full');
+      if (full && /\.webp$/.test(im.currentSrc || '')) full = full.replace(/\.jpg$/, '.webp');
+      lb.querySelector('img').src = full || im.currentSrc || im.src; lb.querySelector('img').alt = im.alt;
       var cap = lb.querySelector('.lb__cap');
       cap.innerHTML = '<b></b>'; cap.firstChild.textContent = (cur + 1) + ' / ' + items.length;
       cap.appendChild(document.createTextNode(im.getAttribute('data-cap') || im.alt));
@@ -169,6 +178,63 @@
       if (e.key === 'Escape') close(); if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1);
     });
   });
+
+  /* Fiyat hesaplayıcı: seçime göre toplam tutar ve WhatsApp'a hazır mesaj (build.py calculator / calc_msg) */
+  var calc = document.querySelector('[data-calc]');
+  if (calc) {
+    var CD = JSON.parse(document.getElementById('calc-data').textContent);
+    var money = function (n) { return '$' + n.toLocaleString('tr-TR'); };
+    var psel = calc.querySelector('select[name=p]'), bedBox = calc.querySelector('.calc__bed'), bed = bedBox.querySelector('input');
+    var wantP = new URLSearchParams(location.search).get('program');
+    CD.programs.forEach(function (p, i) { if (p.slug === wantP) psel.value = String(i); });
+    var num = function (n) { return +calc.querySelector('output[data-n="' + n + '"]').textContent; };
+    var calcGo = function () {
+      var p = CD.programs[+psel.value], room = calc.querySelector('input[name=oda]:checked').value, price = p.rooms[room];
+      calc.querySelectorAll('[data-r]').forEach(function (s) { s.textContent = money(p.rooms[s.getAttribute('data-r')]); });
+      var a = num('a'), kids = 0, total = a * price, people = [a + ' yetişkin'], rows = [[a + ' yetişkin × ' + money(price), a * price]];
+      CD.kids.forEach(function (k, i) { kids += num('k' + i); });
+      var withBed = bed.checked && kids > 0;
+      CD.kids.forEach(function (k, i) {
+        var n = num('k' + i);
+        if (!n) return;
+        var each = withBed ? price - CD.bed : k[1];
+        rows.push([n + ' çocuk, ' + k[0] + ' × ' + money(each), n * each]);
+        people.push(n + ' çocuk (' + k[0] + ')');
+        total += n * each;
+      });
+      bedBox.hidden = !kids;
+      var ul = calc.querySelector('.calc__lines');
+      ul.innerHTML = '';
+      rows.forEach(function (r) {
+        var li = document.createElement('li'), s = document.createElement('span'), b = document.createElement('b');
+        s.textContent = r[0]; b.textContent = money(r[1]);
+        li.appendChild(s); li.appendChild(b); ul.appendChild(li);
+      });
+      calc.querySelector('.calc__total').textContent = money(total);
+      calc.querySelectorAll('.cnt__c').forEach(function (c) {
+        var o = c.querySelector('output'), v = +o.textContent;
+        c.querySelector('[data-d="-1"]').disabled = v <= +o.getAttribute('data-min');
+        c.querySelector('[data-d="1"]').disabled = v >= +o.getAttribute('data-max');
+      });
+      var msg = 'Merhaba, fiyat hesaplayıcıda şu seçimi yaptım:\nProgram: ' + p.name + ' (' + p.days + ' gün)\nOda: ' + room + ' kişilik\nKişiler: ' +
+        people.join(', ') + '\n' + (withBed ? 'Çocuklar ayrı yatakta\n' : '') + 'Hesaplanan toplam: ' + money(total) + '\nBu seçenek için bilgi almak istiyorum.';
+      calc.querySelector('[data-calc-wa]').href = waUrl(msg);
+    };
+    calc.addEventListener('change', calcGo);
+    /* Hesaplayıcının kendi WhatsApp düğmesi var; ekrandayken yüzen düğmeler düğmelerin üstünü kapatmasın */
+    var fab = document.querySelector('.fabs');
+    if (fab && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) { fab.classList.toggle('show', !en[0].isIntersecting); }).observe(calc);
+    }
+    calc.querySelectorAll('.cnt__c button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var o = b.parentNode.querySelector('output');
+        o.textContent = Math.min(+o.getAttribute('data-max'), Math.max(+o.getAttribute('data-min'), +o.textContent + (+b.getAttribute('data-d'))));
+        calcGo();
+      });
+    });
+    calcGo();
+  }
 
   /* Ön kayıt formları: bilgileri hazır WhatsApp mesajına çevirir */
   document.querySelectorAll('form[data-wa-form]').forEach(function (form) {
