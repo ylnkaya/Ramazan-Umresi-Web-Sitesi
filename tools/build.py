@@ -70,6 +70,8 @@ KIDS_NOTE = "Çocuğunuz için ayrı yatak isterseniz programın kişi başı fi
 HOTEL_MEKKE = {"name": "Hidaya Towers", "line": "Servisli otel · Maskuta durağı, Zemzem Tower arkası"}
 HOTEL_MEDINE = {"name": "Merkeziye bölgesi", "line": "Mescid-i Nebevî'ye yaklaşık 350 m, yürüme mesafesinde"}
 COMMON = ["6 umre", "Bedir ziyareti", "Taif gezisi"]
+HOTEL_FACTS = ('<ul class="hfacts"><li>Harem\'e servis</li><li>Maskuta durağı, Zemzem Tower arkası</li>'
+               '<li>2, 3 ve 4 kişilik odalar</li><li>Kahvaltı ve akşam yemeği dahil</li></ul>')
 
 PROGRAMS = [
     {
@@ -81,6 +83,7 @@ PROGRAMS = [
         "desc": "Ramazan'ı Kâbe'nin yanında karşılamak isteyenler için 14 günlük program. "
                 "Mekke'de 10, Medine'de 4 gün kalırsınız; uçak, vize, sigorta, transferler ve konaklama fiyata dahildir.",
         "who": "İzin süresi kısıtlı olanlar ve Ramazan'ın başını kutsal topraklarda geçirmek isteyenler",
+        "img": "ramazan-basi", "hl": "Ramazan'ın ilk haftası Mekke'de",
     },
     {
         "slug": "program-ramazan-sonu", "no": "2", "name": "Ramazan Sonu", "full": "Ramazan Sonu Programı",
@@ -91,6 +94,7 @@ PROGRAMS = [
         "desc": "Ramazan'ın son günlerini, Kadir Gecesi'ni ve bayramı Mekke'de geçirdiğiniz 20 günlük program. "
                 "Mekke'de 16, Medine'de 4 gün kalırsınız.",
         "who": "Kadir Gecesi'ni ve bayramı Harem'de geçirmek isteyenler",
+        "img": "ramazan-sonu", "hl": "Kadir Gecesi ve bayram Mekke'de",
     },
     {
         "slug": "program-tam-ramazan-a", "no": "3", "name": "Tam Ramazan", "full": "Tam Ramazan · 38 gün Mekke",
@@ -101,6 +105,7 @@ PROGRAMS = [
         "desc": "Ramazan başlamadan yola çıkar, bütün ayı ve bayramı Mekke'de geçirir, ardından Medine'ye geçersiniz. "
                 "42 günün 38'i Mekke'de, 4'ü Medine'de geçer.",
         "who": "Ramazan'ın her gününü Harem'de geçirmek isteyenler",
+        "img": "tam-ramazan-mekke", "hl": "Ramazan'ın tamamı ve bayram Mekke'de",
     },
     {
         "slug": "program-tam-ramazan-b", "no": "4", "name": "Tam Ramazan", "full": "Tam Ramazan · 9 gün Medine",
@@ -111,6 +116,7 @@ PROGRAMS = [
         "desc": "Bütün Ramazan'ı ve bayramı Mekke'de geçirip Medine'de daha uzun kaldığınız 42 günlük program. "
                 "33 gün Mekke'de, 9 gün Medine'de kalırsınız; Mescid-i Nebevî'de 40 vakit namaz kılma imkânı bulursunuz.",
         "who": "Medine'de daha uzun kalmak isteyenler",
+        "img": "tam-ramazan-medine", "hl": "Medine'de 9 gün, 40 vakit namaz imkânı",
     },
 ]
 
@@ -383,18 +389,35 @@ def calendar(progs, legend=True):
 </div>'''
 
 
+def date_range(a, b):
+    """5 – 18 Şubat ya da 24 Şubat – 15 Mart"""
+    if a.month == b.month:
+        return f"{a.day} – {b.day} {AYLAR[a.month]}"
+    return f"{tarih(a)} – {tarih(b)}"
+
+
 def card(p):
+    """Ana sayfa program kartı: görsel, süre ve tarih, öne çıkan bilgi, Mekke/Medine dağılımı, üç oda fiyatı."""
     a, b = p["mekke"], p["medine"]
     pct = round(a * 100 / (a + b))
-    return f'''<a class="card" href="{p["slug"]}.html">
-  <div class="card__top"><div class="card__no">PROGRAM {p["no"]} · {p["days"]} GÜN</div><h3>{e(p["name"])}</h3></div>
-  <div class="card__body">
+    sub = p["full"].split("·")[1].strip() if "·" in p["full"] else ""
+    low = from_price(p)
+    prices = "".join(f'<li{" class=low" if v == low else ""}><span>{n} kişilik</span><b>{usd(v)}</b></li>' for n, v in p["rooms"])
+    wa = f'Merhaba, {p["full"]} ({p["days"]} gün) hakkında bilgi almak istiyorum.'
+    return f'''<article class="pcard">
+  <div class="pcard__media"><img src="images/program/{p["img"]}.jpg" alt="" width="640" height="400" loading="lazy" decoding="async">
+    <span class="pcard__no">Program {p["no"]}</span>
+    <div class="pcard__when"><b>{p["days"]} gün</b><span>{date_range(p["dep"], p["ret"])}</span></div></div>
+  <div class="pcard__body">
+    <h3><a href="{p["slug"]}.html">{e(p["name"])}{f' <small>{e(sub)}</small>' if sub else ''}</a></h3>
+    <p class="pcard__hl">{icon("moon")}{e(p["hl"])}</p>
     <div class="split" aria-hidden="true"><i class="mk" style="width:{pct}%"></i><i class="md" style="width:{100 - pct}%"></i></div>
     <div class="split-l"><span>Mekke {a} gün</span><span>Medine {b} gün</span></div>
-    <div class="card__price"><small>Kişi başı</small><b>{usd(from_price(p))}<small>'dan</small></b></div>
-    <span class="card__go">Programı incele →</span>
+    <div class="pcard__price"><small>Kişi başı fiyat</small><ul>{prices}</ul></div>
+    <div class="pcard__cta"><span class="pcard__go">Programı incele <i aria-hidden="true">→</i></span>
+      <a class="pcard__wa" href="#" data-wa="{e(wa)}" aria-label="{e(p["full"])} için WhatsApp'tan sorun">{WA_SVG}</a></div>
   </div>
-</a>'''
+</article>'''
 
 
 def gallery(items, title_hint=True):
@@ -514,6 +537,48 @@ def reviews_section():
 
 
 
+# Ana sayfa giriş ekranı: sırayla değişen görsel ve sloganlar. İlki h1, diğerleri aynı görünümde paragraf.
+HERO_SLIDES = [
+    {"bg": "kaaba-night", "eyebrow": "2027 Ramazan Umresi",
+     "title": "Bu Ramazan'ı <em>Kâbe'nin yanında</em> geçirin",
+     "text": "14 günden 42 güne dört program. Uçak, vize, konaklama ve rehberlik tek fiyatta; gidiş, Medine'ye geçiş ve dönüş tarihleri baştan belli."},
+    {"bg": "kaaba-gunduz", "eyebrow": "Tam Ramazan · 42 gün",
+     "title": "İlk teravihten <em>bayram sabahına</em> Harem'de",
+     "text": "Ramazan başlamadan yola çıkın; orucu, teravihi, Kadir Gecesi'ni ve bayramı Mekke'de yaşayın, ardından Medine'ye geçin."},
+    {"bg": "medine-gece", "eyebrow": "Medine · Mescid-i Nebevî",
+     "title": "Medine'de <em>40 vakit</em> namaz imkânı",
+     "text": "9 gün Medine programında Ramazan'ı Mekke'de geçirir, bayramdan sonra Mescid-i Nebevî'ye yürüme mesafesindeki otelimizde kalırsınız."},
+]
+
+
+def hero_slides():
+    bgs, slides, dots = "", "", ""
+    for k, h in enumerate(HERO_SLIDES):
+        on = " is-on" if k == 0 else ""
+        d, m = f"/images/genel/{h['bg']}.jpg", f"/images/genel/{h['bg']}-mobil.jpg"
+        # ilk görsel hemen, diğerleri sayfa yüklendikten sonra gelir
+        bgs += (f'<div class="hero__bg{on}" style="--bg:url(\'{d}\');--bgm:url(\'{m}\')"></div>' if k == 0
+                else f'<div class="hero__bg" data-bg="{d}" data-bgm="{m}"></div>')
+        tag = "h1" if k == 0 else "p"
+        hid = "" if k == 0 else ' aria-hidden="true"'
+        slides += (f'<div class="hero__slide{on}"{hid}><{tag} class="hero__title"><span class="hero__eyebrow">{h["eyebrow"]}</span> {h["title"]}</{tag}>'
+                   f'<p>{e(h["text"])}</p></div>')
+        dots += f'<button type="button" class="{on.strip()}" aria-label="{k + 1}. görsel"><i></i></button>'
+    return f'''<section class="hero" data-hero>
+  <div class="hero__bgs" aria-hidden="true">{bgs}</div>
+  <div class="wrap">
+    <div class="hero__body">
+      <div class="hero__slides">{slides}</div>
+      <div class="hero__btns">
+        <a class="btn btn--gold" href="#programlar">Programları gör</a>
+        <a class="btn btn--line" href="#" data-wa="Merhaba, 2027 Ramazan umresi hakkında bilgi almak istiyorum.">{WA_SVG} WhatsApp'tan sor</a>
+      </div>
+      <div class="hero__dots" role="group" aria-label="Giriş görselleri">{dots}</div>
+    </div>
+  </div>
+</section>'''
+
+
 def page_index():
     cards = "".join(card(p) for p in PROGRAMS)
     return (head("2027 Ramazan Umresi Turları ve Fiyatları | Ramazan Umre Turları",
@@ -522,18 +587,7 @@ def page_index():
                  ld=[ld_agency(), ld_website(), ld_programs()])
             + header() + f'''
 <main>
-<section class="hero">
-  <div class="wrap">
-    <div class="hero__body">
-      <h1><span class="hero__eyebrow">2027 Ramazan Umresi</span> Bu Ramazan'ı <em>Kâbe'nin yanında</em> geçirin</h1>
-      <p>14 günden 42 güne dört program. Uçak, vize, konaklama ve rehberlik tek fiyatta; gidiş, Medine'ye geçiş ve dönüş tarihleri baştan belli.</p>
-      <div class="hero__btns">
-        <a class="btn btn--gold" href="#programlar">Programları gör</a>
-        <a class="btn btn--line" href="#" data-wa="Merhaba, 2027 Ramazan umresi hakkında bilgi almak istiyorum.">{WA_SVG} WhatsApp'tan sor</a>
-      </div>
-    </div>
-  </div>
-</section>
+{hero_slides()}
 <div class="trust"><div class="wrap"><ul>
   <li>{icon("shield")}<div><b>TÜRSAB {SITE['tursab']}</b>IATA {SITE['iata']} · {SITE['firma']}</div></li>
   <li>{icon("years")}<div><b>20 yıla yakın</b>Hac ve umre tecrübesi</div></li>
@@ -560,7 +614,7 @@ def page_index():
 <section class="sec sec--cream" id="konaklama">
   <div class="wrap">
     <div class="sec-head"><div class="kicker">Konaklama</div><h2>Mekke'de Hidaya Towers</h2>
-      <p>Bu fotoğrafları otelde kendimiz çektik; odaları ve ortak alanları gördüğünüz gibi bulacaksınız.</p></div>
+      <p>Bütün programlarımızda Mekke'de Hidaya Towers'ta konaklıyoruz.</p>{HOTEL_FACTS}</div>
     {gallery(HOTEL_PHOTOS)}
     <p style="margin-top:18px"><a class="btn btn--line-dark" href="konaklama.html">Konaklama ayrıntıları</a></p>
   </div>
@@ -708,14 +762,14 @@ def page_program(p, i):
 
 
 def page_konaklama():
-    return (head("Ramazan Umresi Otelleri | Mekke Hidaya Towers ve Medine", "2027 Ramazan umresinde Mekke'de servisli Hidaya Towers'ta, Medine'de Mescid-i Nebevî'ye yaklaşık 350 m mesafede konaklıyoruz. Oda fotoğrafları otelde çekildi.", "konaklama.html", ld=[ld_crumbs([("Konaklama", "konaklama.html")])])
+    return (head("Ramazan Umresi Otelleri | Mekke Hidaya Towers ve Medine", "2027 Ramazan umresinde Mekke'de servisli Hidaya Towers'ta, Medine'de Mescid-i Nebevî'ye yaklaşık 350 m mesafede konaklıyoruz. Otel ve oda fotoğraflarını inceleyin.", "konaklama.html", ld=[ld_crumbs([("Konaklama", "konaklama.html")])])
             + header("konaklama") + f'''
 <main>
 <section class="pagehead"><div class="wrap"><h1>Konaklama</h1><p>Mekke'de servisli Hidaya Towers'ta, Medine'de Mescid-i Nebevî'ye yürüme mesafesindeki Merkeziye bölgesinde kalıyoruz.</p></div></section>
 <section class="sec">
   <div class="wrap">
     <div class="sec-head"><div class="kicker">Mekke</div><h2>Hidaya Towers</h2>
-      <p>Servisli otel; Maskuta durağı, Zemzem Tower arkası. Fotoğrafların hepsini otelde kendimiz çektik.</p></div>
+      <p>Maskuta durağında, Zemzem Tower'ın arkasında; Harem'e servisle ulaşılan otelimiz.</p>{HOTEL_FACTS}</div>
     {gallery(HOTEL_PHOTOS)}
   </div>
 </section>
