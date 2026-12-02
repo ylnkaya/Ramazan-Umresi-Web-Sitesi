@@ -68,11 +68,43 @@
     a.target = '_blank'; a.rel = 'noopener';
   });
 
+  /* Giriş ekranı: görseller ve sloganlar sırayla değişir. Süreyi noktalardaki dolum çizgisi belirler;
+     yazının üstüne gelince durur, hareket azaltma tercihinde kendiliğinden değişmez. */
+  var hero = document.querySelector('[data-hero]');
+  if (hero) {
+    var hs = hero.querySelectorAll('.hero__slide'), hb = hero.querySelectorAll('.hero__bg'), hd = hero.querySelectorAll('.hero__dots button'), hc = 0;
+    var heroGo = function (i) {
+      hc = (i + hs.length) % hs.length;
+      [hs, hb, hd].forEach(function (list) { list.forEach(function (el, k) { el.classList.toggle('is-on', k === hc); }); });
+      hs.forEach(function (el, k) { if (k === hc) el.removeAttribute('aria-hidden'); else el.setAttribute('aria-hidden', 'true'); });
+      hd.forEach(function (el, k) { el.setAttribute('aria-current', k === hc ? 'true' : 'false'); });
+    };
+    hd.forEach(function (b, k) {
+      b.addEventListener('click', function () { heroGo(k); });
+      b.querySelector('i').addEventListener('animationend', function () { if (k === hc) heroGo(hc + 1); });
+    });
+    var loadBgs = function () {
+      hb.forEach(function (b) {
+        if (!b.dataset.bg) return;
+        b.style.setProperty('--bg', 'url(' + b.dataset.bg + ')');
+        b.style.setProperty('--bgm', 'url(' + b.dataset.bgm + ')');
+      });
+    };
+    if (document.readyState === 'complete') loadBgs(); else window.addEventListener('load', loadBgs);
+    var x0 = null;
+    hero.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    hero.addEventListener('touchend', function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 50) heroGo(hc + (dx < 0 ? 1 : -1));
+    });
+  }
+
   /* Yüzen WhatsApp / Ara: giriş ekranı geçilince belirir, ilk seferde etiketi kısa süre gösterir */
   var fabs = document.querySelector('.fabs');
   if (fabs) {
     /* Ana sayfada büyük görsel, program sayfalarında üst bölüm geçilince görünür */
-    var hero = document.querySelector('.hero, .phero'), teased = false;
+    var topSec = document.querySelector('.hero, .phero'), teased = false;
     var showFabs = function (on) {
       fabs.classList.toggle('show', on);
       if (on && !teased) {
@@ -80,8 +112,8 @@
         setTimeout(function () { fabs.classList.remove('tease'); }, 3500);
       }
     };
-    if (hero && 'IntersectionObserver' in window) {
-      new IntersectionObserver(function (en) { showFabs(en[0].intersectionRatio < 0.35); }, { threshold: [0, 0.35, 1] }).observe(hero);
+    if (topSec && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (en) { showFabs(en[0].intersectionRatio < 0.35); }, { threshold: [0, 0.35, 1] }).observe(topSec);
     } else { showFabs(true); }
   }
 
