@@ -512,11 +512,22 @@ def org_ref():
     return {"@type": "Organization", "@id": SITE["url"] + "#acente", "name": SITE["name"], "url": SITE["url"]}
 
 
+def gun_saat(gun=None):
+    # Google makale tarihlerinde saat ve saat dilimi de istiyor; gün Türkiye saatine göre
+    gun = gun or dt.datetime.now(dt.timezone(dt.timedelta(hours=3))).date().isoformat()
+    return f"{gun}T00:00:00+03:00"
+
+
+def yazar():
+    # makaleyi yazan firma; url Google'ın "eksik alan" uyarısı için (Hakkımızda sayfası firmayı tanıtıyor)
+    return {"@type": "Organization", "name": SITE["firma"], "url": SITE["url"] + "hakkimizda.html"}
+
+
 def ld_article(headline, path, published="2026-12-02"):
     return {"@context": "https://schema.org", "@type": "Article", "headline": headline, "inLanguage": "tr-TR",
-            "datePublished": published, "dateModified": dt.date.today().isoformat(),
+            "datePublished": gun_saat(published), "dateModified": gun_saat(),
             "image": SITE["url"] + "images/genel/og-kapak.jpg",
-            "author": {"@type": "Organization", "name": SITE["firma"]},
+            "author": yazar(),
             "publisher": org_ref(),
             "mainEntityOfPage": SITE["url"] + path}
 
@@ -1071,9 +1082,9 @@ def page_rehber():
     sss = "".join(f"<details{' open' if k == 0 else ''}><summary>{e(q)}</summary><p>{e(a)}</p></details>" for k, (q, a) in enumerate(REHBER_SSS))
     url = SITE["url"] + "ramazan-umresi-rehberi.html"
     article = {"@context": "https://schema.org", "@type": "Article", "headline": "2027 Ramazan Umresi Rehberi",
-               "inLanguage": "tr-TR", "datePublished": "2026-12-01", "dateModified": dt.date.today().isoformat(),
+               "inLanguage": "tr-TR", "datePublished": gun_saat("2026-12-01"), "dateModified": gun_saat(),
                "image": SITE["url"] + "images/genel/og-kapak.jpg",
-               "author": {"@type": "Organization", "name": SITE["firma"]},
+               "author": yazar(),
                "publisher": org_ref(),
                "mainEntityOfPage": url}
     return (head("2027 Ramazan Umresi Rehberi | Tarihler, Kadir Gecesi, Program Seçimi",
