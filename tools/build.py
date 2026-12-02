@@ -12,6 +12,8 @@ import hashlib
 import html
 import json
 import os
+import re
+import urllib.parse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -31,7 +33,6 @@ SITE = {
     "google": "https://www.google.com/maps?cid=3019149046090877909",
     "maps": "https://www.google.com/maps/search/?api=1&query=Aktarh%C3%BCssam+Mah.+Fevzi+%C3%87akmak+Cad.+No%3A35+Osmangazi+Bursa",
     "saat": "Hafta içi 09:00 – 18:00",
-    "gmaps": "https://www.google.com/maps?cid=3019149046090877909",  # Yeşil Turizm Google profili
 }
 
 # Bilgiler Yeşil Turizm'in 2027 Ramazan umresi broşürlerinden alınmıştır.
@@ -86,27 +87,27 @@ PROGRAMS = [
         "days": 20, "mekke": 16, "medine": 4,
         "dep": D(2027, 2, 24), "move": D(2027, 3, 11), "ret": D(2027, 3, 15),
         "rooms": [(2, 1650), (3, 1550), (4, 1450)],
-        "extra": ["Kadir Gecesi ve Bayram Mekke'de"],
+        "extra": ["Kadir Gecesi ve bayram Mekke'de"],
         "desc": "Ramazan'ın son günlerini, Kadir Gecesi'ni ve bayramı Mekke'de geçirdiğiniz 20 günlük program. "
                 "Mekke'de 16, Medine'de 4 gün kalırsınız.",
         "who": "Kadir Gecesi'ni ve bayramı Harem'de geçirmek isteyenler",
     },
     {
-        "slug": "program-tam-ramazan-a", "no": "3", "name": "Tam Ramazan", "full": "Tam Ramazan · 38 Gün Mekke",
+        "slug": "program-tam-ramazan-a", "no": "3", "name": "Tam Ramazan", "full": "Tam Ramazan · 38 gün Mekke",
         "days": 42, "mekke": 38, "medine": 4,
         "dep": D(2027, 2, 5), "move": D(2027, 3, 14), "ret": D(2027, 3, 18),
         "rooms": [(2, 1950), (3, 1800), (4, 1650)],
-        "extra": ["Kadir Gecesi ve Bayram Mekke'de"],
+        "extra": ["Kadir Gecesi ve bayram Mekke'de"],
         "desc": "Ramazan başlamadan yola çıkar, bütün ayı ve bayramı Mekke'de geçirir, ardından Medine'ye geçersiniz. "
                 "42 günün 38'i Mekke'de, 4'ü Medine'de geçer.",
         "who": "Ramazan'ın her gününü Harem'de geçirmek isteyenler",
     },
     {
-        "slug": "program-tam-ramazan-b", "no": "4", "name": "Tam Ramazan", "full": "Tam Ramazan · 9 Gün Medine",
+        "slug": "program-tam-ramazan-b", "no": "4", "name": "Tam Ramazan", "full": "Tam Ramazan · 9 gün Medine",
         "days": 42, "mekke": 33, "medine": 9,
         "dep": D(2027, 2, 5), "move": D(2027, 3, 9), "ret": D(2027, 3, 18),
         "rooms": [(2, 2250), (3, 2050), (4, 1850)],
-        "extra": ["Kadir Gecesi ve Bayram Mekke'de", "Medine'de 40 vakit namaz imkânı"],
+        "extra": ["Kadir Gecesi ve bayram Mekke'de", "Medine'de 40 vakit namaz imkânı"],
         "desc": "Bütün Ramazan'ı ve bayramı Mekke'de geçirip Medine'de daha uzun kaldığınız 42 günlük program. "
                 "33 gün Mekke'de, 9 gün Medine'de kalırsınız; Mescid-i Nebevî'de 40 vakit namaz kılma imkânı bulursunuz.",
         "who": "Medine'de daha uzun kalmak isteyenler",
@@ -156,6 +157,20 @@ def ver(path):
         return hashlib.md5(f.read()).hexdigest()[:8]
 
 
+def email_wbr():
+    """E-posta dar ekranda '@' işaretinden sonra alt satıra geçsin, kelimenin ortasından bölünmesin."""
+    return SITE["email"].replace("@", "@<wbr>")
+
+
+def wa_links(page):
+    """data-wa taşıyan bağlantılara WhatsApp adresini doğrudan yazar; JavaScript yüklenmeden de çalışırlar."""
+    def fix(m):
+        text = html.unescape(m.group(1))
+        url = f"https://wa.me/{SITE['wa_tel'].lstrip('+')}?text=" + urllib.parse.quote(text)
+        return f'href="{e(url)}" target="_blank" rel="noopener" data-wa="{m.group(1)}"'
+    return re.sub(r'href="#" data-wa="([^"]*)"', fix, page)
+
+
 def usd(n):
     return "$" + f"{n:,}".replace(",", ".")
 
@@ -184,10 +199,10 @@ def icon(name, cls="ico"):
 
 WA_SVG = ('<svg width="22" height="22" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.4c-2.1 0-4.1-.6-5.9-1.7l-.4-.3-3.8 1.2 1.2-3.7-.3-.4c-1.2-1.8-1.8-3.8-1.8-5.9C5 9.9 9.9 5.1 16 5.1s11 4.8 11 10.7-4.9 10.6-11 10.6zm6-7.9c-.3-.2-2-1-2.3-1.1-.3-.1-.5-.2-.8.2-.2.3-.9 1.1-1.1 1.3-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.7-1.7-1-.9-1.7-2-1.9-2.3-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.3.3-.6.1-.2 0-.4 0-.6l-1-2.5c-.3-.7-.5-.6-.8-.6h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.3 1.4 3.5c.2.2 2.4 3.7 5.9 5.1 2.9 1.1 3.5.9 4.1.8.6-.1 2-.8 2.3-1.6.3-.8.3-1.5.2-1.6-.1-.2-.3-.3-.6-.4z"/></svg>')
 
-LOGO = '''<svg viewBox="0 0 380 88" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ramazan Umre Turları">
+LOGO_SVG = '''<svg viewBox="0 0 380 88" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ramazan Umre Turları">
 <g transform="translate(4,4)"><circle cx="40" cy="40" r="37" fill="none" stroke="#C9A860" stroke-width="0.6" opacity="0.4"/>
-<defs><mask id="lg-m"><rect width="80" height="80" fill="white"/><circle cx="48" cy="35" r="27" fill="black"/></mask></defs>
-<circle cx="37" cy="43" r="30" fill="#C9A860" mask="url(#lg-m)"/>
+<defs><mask id="{uid}"><rect width="80" height="80" fill="white"/><circle cx="48" cy="35" r="27" fill="black"/></mask></defs>
+<circle cx="37" cy="43" r="30" fill="#C9A860" mask="url(#{uid})"/>
 <g transform="translate(62,24)"><rect x="-4.5" y="-4.5" width="9" height="9" fill="#C9A860"/><rect x="-4.5" y="-4.5" width="9" height="9" fill="#C9A860" transform="rotate(45)"/><circle r="1.5" fill="#0F1A33"/></g></g>
 <line x1="95" y1="16" x2="95" y2="72" stroke="#C9A860" stroke-width="0.8" opacity="0.3"/>
 <text x="108" y="36" font-family="Georgia,serif" font-size="15" letter-spacing="4" fill="white">RAMAZAN</text>
@@ -195,6 +210,10 @@ LOGO = '''<svg viewBox="0 0 380 88" xmlns="http://www.w3.org/2000/svg" role="img
 <text x="108" y="60" font-family="Georgia,serif" font-size="15" letter-spacing="4" fill="white">UMRE TURLARI</text>
 <text class="logo-tag" x="108" y="75" font-family="Georgia,serif" font-size="6.5" letter-spacing="3.5" fill="#C9A860" opacity="0.85">YEŞİL TURİZM GÜVENCESİYLE</text>
 </svg>'''
+
+
+def logo(uid):
+    return LOGO_SVG.replace("{uid}", uid)
 
 NAV = [("index.html#programlar", "Programlar", "programlar"), ("konaklama.html", "Konaklama", "konaklama"),
        ("hakkimizda.html", "Hakkımızda", "hakkimizda"), ("sss.html", "Sık Sorulanlar", "sss"),
@@ -236,38 +255,39 @@ def head(title, desc, path, og_img="images/genel/og-kapak.jpg", preload=None, ld
 '''
 
 
-def header(active=""):
+def header(active="", cta="index.html#on-kayit"):
+    # cta: sayfanın kendi ön kayıt formu varsa oraya gider
     links = "".join(f'<a href="{h}"{" aria-current=page" if k == active else ""}>{t}</a>' for h, t, k in NAV)
     mlinks = '<a href="index.html">Ana Sayfa</a>' + "".join(f'<a href="{h}">{t}</a>' for h, t, k in NAV)
     return f'''<header class="hdr">
   <div class="wrap">
-    <a class="logo" href="index.html" aria-label="Ana sayfa">{LOGO}</a>
+    <a class="logo" href="index.html" aria-label="Ana Sayfa">{logo("lg-h")}</a>
     <nav class="nav" aria-label="Ana menü">{links}</nav>
-    <a class="btn btn--gold hdr__cta" href="index.html#on-kayit">Ön Kayıt</a>
-    <button class="burger" aria-label="Menü" aria-expanded="false"><span></span></button>
+    <a class="btn btn--gold hdr__cta" href="{cta}">Ön kayıt</a>
+    <button class="burger" type="button" aria-label="Menü" aria-expanded="false" aria-controls="mnav"><span></span></button>
   </div>
 </header>
-<nav class="mnav" aria-label="Mobil menü">{mlinks}<a class="btn btn--gold" href="index.html#on-kayit">Ön Kayıt Bırak</a></nav>
+<nav class="mnav" id="mnav" aria-label="Mobil menü">{mlinks}<a class="btn btn--gold" href="{cta}">Ön kayıt bırak</a></nav>
 '''
 
 
-def footer(wa_text="Merhaba, Ramazan Umresi programları hakkında bilgi almak istiyorum."):
+def footer(wa_text="Merhaba, Ramazan umresi programları hakkında bilgi almak istiyorum."):
     progs = "".join(f'<li><a href="{p["slug"]}.html">{e(p["full"])} ({p["days"]} gün)</a></li>' for p in PROGRAMS)
     return f'''<footer class="ftr">
   <div class="wrap">
     <div class="ftr__grid">
       <div class="ftr__brand">
-        <a class="logo" href="index.html" aria-label="Ana sayfa">{LOGO}</a>
+        <a class="logo" href="index.html" aria-label="Ana Sayfa">{logo("lg-f")}</a>
         <p>Ramazan umresi organizasyonları {SITE['firma']} tarafından düzenlenir.</p>
         <span class="badge">TÜRSAB Belge No: {SITE['tursab']}</span> <span class="badge">IATA {SITE['iata']}</span>
       </div>
-      <div><h4>Programlar</h4><ul>{progs}<li><a href="ramazan-umresi-fiyatlari.html">Fiyat karşılaştırma</a></li><li><a href="ramazan-umresi-rehberi.html">2027 Ramazan Umresi Rehberi</a></li></ul></div>
+      <div><h4>Programlar</h4><ul>{progs}<li><a href="ramazan-umresi-fiyatlari.html">Fiyat Karşılaştırma</a></li><li><a href="ramazan-umresi-rehberi.html">2027 Ramazan Umresi Rehberi</a></li></ul></div>
       <div><h4>Kurumsal</h4><ul>
         <li><a href="hakkimizda.html">Hakkımızda</a></li><li><a href="konaklama.html">Konaklama</a></li>
         <li><a href="sss.html">Sık Sorulanlar</a></li><li><a href="iletisim.html">İletişim</a></li><li><a href="kvkk.html">KVKK Aydınlatma Metni</a></li></ul></div>
       <div><h4>İletişim</h4><ul>
         <li><a href="#" data-wa="{e(wa_text)}">WhatsApp: {SITE['wa_show']}</a></li>
-        <li><a href="mailto:{SITE['email']}">{SITE['email']}</a></li>
+        <li><a href="mailto:{SITE['email']}">{email_wbr()}</a></li>
         <li>{e(SITE['adres'])}</li></ul></div>
     </div>
     <div class="ftr__legal">
@@ -371,14 +391,14 @@ def card(p):
   <div class="card__body">
     <div class="split" aria-hidden="true"><i class="mk" style="width:{pct}%"></i><i class="md" style="width:{100 - pct}%"></i></div>
     <div class="split-l"><span>Mekke {a} gün</span><span>Medine {b} gün</span></div>
-    <div class="card__price"><small><span class="lg">Kişi başı başlangıç fiyatı</span><span class="sm">kişi başı</span></small><b>{usd(from_price(p))}<small>'dan</small></b></div>
+    <div class="card__price"><small>Kişi başı</small><b>{usd(from_price(p))}<small>'dan</small></b></div>
     <span class="card__go">Programı incele →</span>
   </div>
 </a>'''
 
 
 def gallery(items, title_hint=True):
-    figs = "".join(f'<button class="gal__item" type="button"><img src="images/otel/{f}" alt="Mekke Hidaya Towers otel: {e(a[0].lower() + a[1:])}" loading="{"eager" if k < 3 else "lazy"}" decoding="async"><span>{e(a)}</span></button>' for k, (f, a) in enumerate(items))
+    figs = "".join(f'<button class="gal__item" type="button"><img src="images/otel/{f}" alt="{e(a if a.startswith("Hidaya") else "Hidaya Towers, Mekke: " + a[0].lower() + a[1:])}" data-cap="{e(a)}" loading="{"eager" if k < 3 else "lazy"}" decoding="async"><span>{e(a)}</span></button>' for k, (f, a) in enumerate(items))
     hint = '<p class="gal__hint">Yana kaydırarak tüm fotoğrafları görebilir, büyütmek için dokunabilirsiniz.</p>' if title_hint else ""
     return f'''<div class="gal">
   <div class="gal__nav"><button type="button" data-dir="-1" aria-label="Önceki fotoğraflar">←</button><button type="button" data-dir="1" aria-label="Sonraki fotoğraflar">→</button></div>
@@ -389,9 +409,9 @@ def gallery(items, title_hint=True):
 
 def contact_info():
     return f'''<div class="cinfo">
-  <a href="#" data-wa="Merhaba, Ramazan Umresi programları hakkında bilgi almak istiyorum.">{icon("wa")}<div><small>WhatsApp</small><b>{SITE['wa_show']}</b><span>Mesajlarınıza en kısa sürede dönüyoruz</span></div></a>
+  <a href="#" data-wa="Merhaba, Ramazan umresi programları hakkında bilgi almak istiyorum.">{icon("wa")}<div><small>WhatsApp</small><b>{SITE['wa_show']}</b><span>Mesajlarınıza en kısa sürede dönüyoruz</span></div></a>
   <a href="tel:{SITE['wa_tel']}">{icon("phone")}<div><small>Telefon</small><b>{SITE['wa_show']}</b><span>{SITE['saat']}</span></div></a>
-  <a href="mailto:{SITE['email']}">{icon("mail")}<div><small>E-posta</small><b>{SITE['email']}</b></div></a>
+  <a href="mailto:{SITE['email']}">{icon("mail")}<div><small>E-posta</small><b>{email_wbr()}</b></div></a>
   <a href="{SITE['maps']}" target="_blank" rel="noopener">{icon("pin")}<div><small>Ofis adresi</small><b>{e(SITE['adres'])}</b><span>Haritada aç</span></div></a>
 </div>'''
 
@@ -409,7 +429,7 @@ def ld_agency():
         "contactPoint": {"@type": "ContactPoint", "telephone": SITE["wa_tel"], "contactType": "customer service", "availableLanguage": "Turkish"},
         "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "TouristTrip", "name": p["full"], "url": SITE["url"] + p["slug"] + ".html"},
                         "price": from_price(p), "priceCurrency": "USD"} for p in PROGRAMS],
-        "parentOrganization": {"@type": "TravelAgency", "name": SITE["firma"], "sameAs": [SITE["gmaps"]]},
+        "parentOrganization": {"@type": "TravelAgency", "name": SITE["firma"], "sameAs": [SITE["google"]]},
         "address": {"@type": "PostalAddress", "streetAddress": "Aktarhüssam Mah. Fevzi Çakmak Cad. Grup Apt. No:35 D:5",
                     "addressLocality": "Osmangazi", "addressRegion": "Bursa", "addressCountry": "TR"},
         "identifier": [{"@type": "PropertyValue", "propertyID": "TÜRSAB", "value": SITE["tursab"]},
@@ -429,7 +449,7 @@ def ld_programs():
 
 
 def ld_crumbs(items):
-    trail = [("Ana sayfa", "")] + items
+    trail = [("Ana Sayfa", "")] + items
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": k + 1, "name": n, "item": SITE["url"] + u} for k, (n, u) in enumerate(trail)]}
 
@@ -459,10 +479,10 @@ def ld_trip(p):
 # Google yorumları: Emre'nin Google Haritalar'dan seçtiği gerçek yorumlar.
 # Her biri: (isim, yıldız, tarih, metin). Liste boşsa bölüm yerine sade bir bağlantı görünür.
 REVIEWS = [
-    ("Yeliz Y.", 5, "Ramazan umresi 2026", "Ramazan umremizi ailecek bu tur şirketiyle gerçekleştirdik ve çok memnun kaldık. Seminerde de anlatıldığı gibi bir rutin oluşturduğumuz için ulaşım ve servislerde hiçbir sıkıntı yaşamadık. Elhamdülillah bizler için huzurlu ve sorunsuz bir umre oldu."),
+    ("Yeliz Y.", 5, "Ramazan umresi 2026", "Ramazan umremizi ailece bu tur şirketiyle gerçekleştirdik ve çok memnun kaldık. Seminerde de anlatıldığı gibi bir rutin oluşturduğumuz için ulaşım ve servislerde hiçbir sıkıntı yaşamadık. Elhamdülillah bizler için huzurlu ve sorunsuz bir umre oldu."),
     ("Ragib Ç.", 5, "2026", "Yeşil Turizm ile çıktığımız ilk umre yolculuğundan çok memnunuz. Yolculuğumuzun başından itibaren her şeyimizle yakından ilgilendi. Medine'deki Ravza randevularımızı da kendisi takip etti. Otellerimiz çok temiz ve güzel."),
     ("Selin O.", 5, "Ramazan umresi 2026", "Çok kalabalık bir dönem olmasına rağmen organizasyon oldukça düzenliydi. Oluşturulan rutin ve program sayesinde gidip gelme ve servislerde hiçbir sıkıntı yaşamadık. Her şey planlı ve rahattı."),
-    ("Ayşenur Ş.", 5, "2026", "Mekke'de mükemmel bir 16 gün geçirdik ve şu anda Medine'ye yolundayız. Her günümüz ayrı güzel, ayrı bereketli geçti. Her şey çok güzeldi; kaldığımız otel, bize özel yapılan Türk yemekleri güzel düşünülmüş."),
+    ("Ayşenur Ş.", 5, "2026", "Mekke'de mükemmel bir 16 gün geçirdik ve şu anda Medine yolundayız. Her günümüz ayrı güzel, ayrı bereketli geçti. Her şey çok güzeldi; kaldığımız otel, bize özel yapılan Türk yemekleri güzel düşünülmüş."),
     ("Engin V.", 5, "2026", "Medine'deki otel konaklamalarından transferlere, ibadet rehberliğindeki bilgilendirmelere kadar her şey çok düzenli ve huzurlu bir şekilde ilerledi. Gönül rahatlığıyla tercih edebilirsiniz."),
     ("Hülya Ü.", 5, "2026", "Babam ve annemi 45 günlük umreye gönderdik. Yemekler güzeldi, ayrıca Zehra hocamıza ilgisinden dolayı teşekkür ediyoruz. Yeşil Turizm farkı, herkese tavsiye ederiz."),
     ("Irmak V.", 5, "2026", "İzmir'den ailece katıldığımız 45 günlük umre yolculuğunda kutsal topraklarda attığımız her adımda bizlere sağladığınız huzur, güven ve düzen için minnettarız."),
@@ -500,17 +520,16 @@ def page_index():
                  f"2027 Ramazan umresi turları: 14, 20 ve 42 günlük programlar, 5 Şubat'tan itibaren gidiş. Kişi başı {usd(min(from_price(p) for p in PROGRAMS))}'dan başlayan fiyatlar; uçak, vize ve otel dahil.",
                  "", preload=[("images/genel/kaaba-night-mobil.jpg", "(max-width: 700px)"), ("images/genel/kaaba-night.jpg", "(min-width: 701px)")],
                  ld=[ld_agency(), ld_website(), ld_programs()])
-            + header("programlar") + f'''
+            + header() + f'''
 <main>
-<section class="hero" style="background-image:url('images/genel/kaaba-night.jpg')">
-  <style>@media(max-width:700px){{.hero{{background-image:url('images/genel/kaaba-night-mobil.jpg')!important}}}}</style>
+<section class="hero">
   <div class="wrap">
     <div class="hero__body">
       <h1><span class="hero__eyebrow">2027 Ramazan Umresi</span> Bu Ramazan'ı <em>Kâbe'nin yanında</em> geçirin</h1>
       <p>14 günden 42 güne dört program. Uçak, vize, konaklama ve rehberlik tek fiyatta; gidiş, Medine'ye geçiş ve dönüş tarihleri baştan belli.</p>
       <div class="hero__btns">
         <a class="btn btn--gold" href="#programlar">Programları gör</a>
-        <a class="btn btn--line" href="#" data-wa="Merhaba, 2027 Ramazan Umresi hakkında bilgi almak istiyorum.">{WA_SVG} WhatsApp'tan sor</a>
+        <a class="btn btn--line" href="#" data-wa="Merhaba, 2027 Ramazan umresi hakkında bilgi almak istiyorum.">{WA_SVG} WhatsApp'tan sor</a>
       </div>
     </div>
   </div>
@@ -525,7 +544,7 @@ def page_index():
 <section class="sec" id="programlar">
   <div class="wrap">
     <div class="sec-head"><div class="kicker">Programlar</div><h2>Size uyan süreyi seçin</h2>
-      <p>Uçak bileti, vize, otel, transferler, kahvaltı ve akşam yemeği tek fiyata dahil. Kişi başı <b>$1.300'dan</b> başlayan fiyatlarla, Ramazan umresinin en uygun seçenekleri arasında.</p></div>
+      <p>Uçak bileti, vize, otel, transferler, kahvaltı ve akşam yemeği tek fiyata dahil. Kişi başı <b>{usd(min(from_price(p) for p in PROGRAMS))}'dan</b> başlayan fiyatlarla, Ramazan umresinin en uygun seçenekleri arasında.</p></div>
     <div class="cards">{cards}</div>
   </div>
 </section>
@@ -599,11 +618,11 @@ def page_program(p, i):
     faq_html = "".join(f"<details{' open' if k == 0 else ''}><summary>{e(q)}</summary><p>{e(ans)}</p></details>" for k, (q, ans) in enumerate(faq))
     return (head(f"{p['full']} ({p['days']} gün) | 2027 Ramazan Umresi Fiyatı",
                  f"2027 Ramazan umresi {p['full']}: {p['days']} gün, Mekke {p['mekke']} gün, Medine {p['medine']} gün. {tarih(p['dep'])} – {tarih(p['ret'])} arası, kişi başı {usd(from_price(p))}'dan başlayan fiyatlar. Uçak, vize ve otel dahil.",
-                 f"{p['slug']}.html", ld=[ld_trip(p), ld_crumbs([("Programlar", "index.html#programlar"), (p["full"], p["slug"] + ".html")]), ld_faq(faq)]) + header("programlar") + f'''
+                 f"{p['slug']}.html", ld=[ld_trip(p), ld_crumbs([("Programlar", "index.html#programlar"), (p["full"], p["slug"] + ".html")]), ld_faq(faq)]) + header("programlar", cta="#on-kayit") + f'''
 <main>
 <section class="phero">
   <div class="wrap">
-    <div class="crumb"><a href="index.html">Ana sayfa</a> / <a href="index.html#programlar">Programlar</a> / {e(p["full"])}</div>
+    <div class="crumb"><a href="index.html">Ana Sayfa</a> / <a href="index.html#programlar">Programlar</a> / {e(p["full"])}</div>
     <h1>{e(p["full"])}</h1>
     <p>{e(p["desc"])}</p>
     <div class="facts">
@@ -630,7 +649,7 @@ def page_program(p, i):
       <p>Odadaki kişi sayısı arttıkça kişi başı fiyat düşer. Uçak, vize, sigorta, konaklama ve transferler fiyata dahildir.</p></div>
     <div class="prices">
       <table class="ptable"><thead><tr><th>Oda</th><th style="text-align:right">Kişi başı</th></tr></thead><tbody>{rows}</tbody></table>
-      <div class="pbox"><h3>Çocuklar (yataksız)</h3><ul>{kids}</ul><p>Çocuk fiyatları yataksızdır. {e(KIDS_NOTE)}</p></div>
+      <div class="pbox"><h3>Çocuklar (yataksız)</h3><ul>{kids}</ul><p>{e(KIDS_NOTE)}</p></div>
     </div>
     <p class="paynote">Ödeme ve taksit seçenekleri için <a href="#" data-wa="Merhaba, {e(p['full'])} için ödeme ve taksit seçeneklerini öğrenmek istiyorum.">WhatsApp'tan bize yazın</a>.</p>
   </div>
@@ -703,12 +722,13 @@ def page_konaklama():
 <section class="sec sec--cream">
   <div class="wrap two">
     <div><div class="kicker">Medine</div><h2 style="font-size:2.2rem;margin-bottom:10px">Merkeziye bölgesi</h2>
-      <p style="color:var(--muted)">Medine otelimiz Mescid-i Nebevî'nin hemen yakınındaki Merkeziye bölgesinde; Mescid'e yaklaşık 350 metre yürüme mesafesinde.</p></div>
+      <p style="color:var(--muted);margin-bottom:20px">Medine otelimiz Mescid-i Nebevî'nin hemen yakınındaki Merkeziye bölgesinde; Mescid'e yaklaşık 350 metre yürüme mesafesinde.</p>
+      <img class="medphoto" src="images/genel/nabawi-night.jpg" alt="Gece Mescid-i Nebevî, Medine" loading="lazy" decoding="async"></div>
     <div class="facts-box"><dl>
       <dt>Oda tipleri</dt><dd>2, 3 ve 4 kişilik</dd>
       <dt>Yemek</dt><dd>Sabah kahvaltısı ve akşam yemeği</dd>
       <dt>Transfer</dt><dd>Havalimanı – otel ve Mekke – Medine arası dahil</dd>
-      <dt>Mekke servis</dt><dd>Otelden Harem'e servis, Maskuta durağı</dd>
+      <dt>Harem servisi</dt><dd>Otelden Harem'e servis, Maskuta durağı</dd>
     </dl></div>
   </div>
 </section>
@@ -728,7 +748,7 @@ ABOUT = [
 
 def page_hakkimizda():
     paras = "".join(f"<p>{e(x)}</p>" for x in ABOUT)
-    return (head("Hakkımızda | 20 yıla yakın tecrübe, Yeşil Turizm güvencesi", "Ramazan Umre Turları, TÜRSAB 12281 belgeli, IATA üyesi Bursa merkezli Yeşil Turizm'in Ramazan umresi organizasyonudur. 20 yıla yakın hac ve umre tecrübesi.", "hakkimizda.html", ld=[ld_crumbs([("Hakkımızda", "hakkimizda.html")])])
+    return (head("Hakkımızda | 20 Yıla Yakın Tecrübe, Yeşil Turizm Güvencesi", "Ramazan Umre Turları, TÜRSAB 12281 belgeli, IATA üyesi Bursa merkezli Yeşil Turizm'in Ramazan umresi organizasyonudur. 20 yıla yakın hac ve umre tecrübesi.", "hakkimizda.html", ld=[ld_crumbs([("Hakkımızda", "hakkimizda.html")])])
             + header("hakkimizda") + f'''
 <main>
 <section class="pagehead"><div class="wrap"><h1>Hakkımızda</h1><p>20 yıla yaklaşan tecrübe, güven ve sorumluluk anlayışıyla.</p></div></section>
@@ -771,25 +791,25 @@ def page_sss():
                  ld=[ld_faq(SSS), ld_crumbs([("Sık Sorulanlar", "sss.html")])])
             + header("sss") + f'''
 <main>
-<section class="pagehead"><div class="wrap"><h1>Sık sorulanlar</h1><p>Ramazan umresi için bize en çok sorulan sorular ve cevapları.</p></div></section>
+<section class="pagehead"><div class="wrap"><h1>Sık Sorulan Sorular</h1><p>Ramazan umresi için bize en çok sorulan sorular ve cevapları.</p></div></section>
 <section class="sec">
   <div class="wrap two">
     <div class="qa">{items}</div>
     <div class="facts-box"><h3 style="font-size:1.5rem;margin-bottom:8px">Sorunuzu bulamadınız mı?</h3>
       <p style="color:var(--muted);margin-bottom:16px">Aşı, gerekli belgeler, mahrem durumu ve Ravza ziyareti gibi konuları kayıt görüşmesinde tek tek anlatıyoruz. WhatsApp'tan yazın, ekibimiz size dönüş yapsın.</p>
-      <a class="btn btn--wa" style="width:100%" href="#" data-wa="Merhaba, Ramazan Umresi hakkında bir sorum var.">{WA_SVG} WhatsApp'tan sor</a></div>
+      <a class="btn btn--wa" style="width:100%" href="#" data-wa="Merhaba, Ramazan umresi hakkında bir sorum var.">{WA_SVG} WhatsApp'tan sor</a></div>
   </div>
 </section>
 </main>
-''' + footer("Merhaba, Ramazan Umresi hakkında bir sorum var."))
+''' + footer("Merhaba, Ramazan umresi hakkında bir sorum var."))
 
 
 def page_iletisim():
     return (head("İletişim | Ramazan Umre Turları", f"Ramazan umresi kaydı ve bilgi için WhatsApp ve telefon: {SITE['wa_show']}. E-posta ve Bursa Osmangazi ofis adresimiz.", "iletisim.html", ld=[ld_crumbs([("İletişim", "iletisim.html")])])
-            + header("iletisim") + f'''
+            + header("iletisim", cta="#on-kayit") + f'''
 <main>
 <section class="pagehead"><div class="wrap"><h1>İletişim</h1><p>WhatsApp'tan yazın, arayın ya da Bursa'daki ofisimize gelin.</p></div></section>
-<section class="sec">
+<section class="sec" id="on-kayit">
   <div class="wrap contact">{form()}{contact_info()}</div>
 </section>
 </main>
@@ -869,7 +889,7 @@ HAZIRLIK = [
 
 def page_rehber():
     takvim = "".join(f"<dt>{e(a)}</dt><dd>{e(b)}</dd>" for a, b in RAMAZAN_TAKVIM)
-    secim = "".join(f'<a class="other" href="{x["slug"]}.html"><b>{e(x["full"])} · {x["days"]} gün</b><span>{e(x["who"])}. '
+    secim = "".join(f'<a class="other" href="{x["slug"]}.html"><b>{e(x["full"])} ({x["days"]} gün)</b><span>{e(x["who"])}. '
                     f'{tarih(x["dep"])} – {tarih(x["ret"])}, {usd(from_price(x))}\'dan.</span></a>' for x in PROGRAMS)
     hazirlik = "".join(f"<details><summary>{e(a)}</summary><p>{e(b)}</p></details>" for a, b in HAZIRLIK)
     sss = "".join(f"<details{' open' if k == 0 else ''}><summary>{e(q)}</summary><p>{e(a)}</p></details>" for k, (q, a) in enumerate(REHBER_SSS))
@@ -884,7 +904,7 @@ def page_rehber():
                  "2027 Ramazan umresi rehberi: Ramazan ne zaman başlıyor, Kadir Gecesi hangi gün, hangi program size uygun, fiyatı ne belirler, yanınıza neler almalısınız.",
                  "ramazan-umresi-rehberi.html",
                  ld=[article, ld_faq(REHBER_SSS), ld_crumbs([("2027 Ramazan Umresi Rehberi", "ramazan-umresi-rehberi.html")])])
-            + header() + f'''
+            + header(cta="#on-kayit") + f'''
 <main>
 <section class="pagehead"><div class="wrap"><h1>2027 Ramazan Umresi Rehberi</h1><p>Tarihler, Kadir Gecesi, hangi programın size uygun olduğu ve yolculuk hazırlığı. Karar vermeden önce bilmeniz gerekenler tek sayfada.</p></div></section>
 
@@ -941,7 +961,7 @@ def page_rehber():
     <div class="contact">{form()}
       <div><h3 style="font-size:1.6rem;margin-bottom:14px">Karar veremediniz mi?</h3>
         <p style="color:var(--muted);margin-bottom:16px">Hangi programın size uyduğunu WhatsApp'tan yazın, birlikte bakalım.</p>
-        <a class="btn btn--wa" href="#" data-wa="Merhaba, 2027 Ramazan Umresi için hangi programın bana uygun olduğunu öğrenmek istiyorum.">{WA_SVG} WhatsApp'tan sor</a></div>
+        <a class="btn btn--wa" href="#" data-wa="Merhaba, 2027 Ramazan umresi için hangi programın bana uygun olduğunu öğrenmek istiyorum.">{WA_SVG} WhatsApp'tan sor</a></div>
     </div>
   </div>
 </section>
@@ -969,7 +989,7 @@ def page_fiyatlar():
                  f"2027 Ramazan umresi fiyatları: dört programın 2, 3 ve 4 kişilik oda fiyatları tek tabloda. Kişi başı {usd(lo)}'dan başlayan fiyatlar, çocuk fiyatları ve fiyata dahil olanlar.",
                  "ramazan-umresi-fiyatlari.html",
                  ld=[offers, ld_crumbs([("2027 Ramazan Umresi Fiyatları", "ramazan-umresi-fiyatlari.html")])])
-            + header() + f'''
+            + header(cta="#on-kayit") + f'''
 <main>
 <section class="pagehead"><div class="wrap"><h1>2027 Ramazan Umresi Fiyatları</h1><p>Dört programın kişi başı fiyatları tek tabloda. Uçak, vize, sigorta, konaklama, transferler, kahvaltı ve akşam yemeği fiyata dahildir.</p></div></section>
 
@@ -1003,7 +1023,7 @@ def page_fiyatlar():
         <div class="others" style="grid-template-columns:1fr">
           <a class="other" href="ramazan-umresi-rehberi.html"><b>2027 Ramazan Umresi Rehberi</b><span>Tarihler, Kadir Gecesi ve hangi programın size uygun olduğu</span></a>
           <a class="other" href="konaklama.html"><b>Konaklama</b><span>Hidaya Towers ve Medine otelimizin fotoğrafları</span></a>
-          <a class="other" href="sss.html"><b>Sık sorulanlar</b><span>Kayıt, iptal koşulları ve belgeler</span></a>
+          <a class="other" href="sss.html"><b>Sık Sorulan Sorular</b><span>Kayıt, iptal koşulları ve belgeler</span></a>
         </div></div>
     </div>
   </div>
@@ -1021,7 +1041,7 @@ def main():
     pages["404.html"] = page_404()
     for name, content in pages.items():
         with open(os.path.join(ROOT, name), "w", encoding="utf-8") as f:
-            f.write(content)
+            f.write(wa_links(content))
         print("yazıldı:", name)
     urls = [k for k in pages if k != "404.html"]
     today = dt.date.today().isoformat()

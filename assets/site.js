@@ -57,18 +57,22 @@
   if (burger) {
     burger.addEventListener('click', function () { setMenu(burger.getAttribute('aria-expanded') !== 'true'); });
     mnav.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && burger.getAttribute('aria-expanded') === 'true') { setMenu(false); burger.focus(); }
+    });
   }
 
   /* WhatsApp bağlantıları: data-wa="mesaj" */
   document.querySelectorAll('[data-wa]').forEach(function (a) {
-    a.href = waUrl(a.getAttribute('data-wa') || 'Merhaba, Ramazan Umresi programları hakkında bilgi almak istiyorum.');
+    a.href = waUrl(a.getAttribute('data-wa') || 'Merhaba, Ramazan umresi programları hakkında bilgi almak istiyorum.');
     a.target = '_blank'; a.rel = 'noopener';
   });
 
   /* Yüzen WhatsApp / Ara: giriş ekranı geçilince belirir, ilk seferde etiketi kısa süre gösterir */
   var fabs = document.querySelector('.fabs');
   if (fabs) {
-    var hero = document.querySelector('.hero'), teased = false;
+    /* Ana sayfada büyük görsel, program sayfalarında üst bölüm geçilince görünür */
+    var hero = document.querySelector('.hero, .phero'), teased = false;
     var showFabs = function (on) {
       fabs.classList.toggle('show', on);
       if (on && !teased) {
@@ -96,17 +100,27 @@
     });
     var lb = document.createElement('div');
     lb.className = 'lb'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-label', 'Fotoğraf görüntüleyici');
-    lb.innerHTML = '<button class="lb__x" aria-label="Kapat">×</button><button class="lb__p" aria-label="Önceki">‹</button><img alt=""><div class="lb__cap"></div><button class="lb__n" aria-label="Sonraki">›</button>';
+    lb.setAttribute('aria-modal', 'true');
+    lb.innerHTML = '<button type="button" class="lb__x" aria-label="Kapat">×</button><button type="button" class="lb__p" aria-label="Önceki fotoğraf">‹</button><img alt=""><div class="lb__cap"></div><button type="button" class="lb__n" aria-label="Sonraki fotoğraf">›</button>';
     document.body.appendChild(lb);
-    var cur = 0;
+    var cur = 0, opener = null;
     function show(i) {
       cur = (i + items.length) % items.length;
       var im = items[cur].querySelector('img');
       lb.querySelector('img').src = im.src; lb.querySelector('img').alt = im.alt;
-      lb.querySelector('.lb__cap').innerHTML = '<b>' + (cur + 1) + ' / ' + items.length + '</b>' + im.alt;
-      lb.classList.add('open'); document.body.style.overflow = 'hidden';
+      var cap = lb.querySelector('.lb__cap');
+      cap.innerHTML = '<b></b>'; cap.firstChild.textContent = (cur + 1) + ' / ' + items.length;
+      cap.appendChild(document.createTextNode(im.getAttribute('data-cap') || im.alt));
+      if (!lb.classList.contains('open')) {
+        opener = document.activeElement;
+        lb.classList.add('open'); document.body.style.overflow = 'hidden';
+        lb.querySelector('.lb__x').focus();
+      }
     }
-    function close() { lb.classList.remove('open'); document.body.style.overflow = ''; }
+    function close() {
+      lb.classList.remove('open'); document.body.style.overflow = '';
+      if (opener && opener.focus) opener.focus();
+    }
     items.forEach(function (it, i) { it.addEventListener('click', function () { show(i); }); });
     lb.querySelector('.lb__x').onclick = close;
     lb.querySelector('.lb__p').onclick = function (e) { e.stopPropagation(); show(cur - 1); };
@@ -137,12 +151,12 @@
       if (q('program') && !val('program')) bad.push('program');
       if (bad.length) {
         bad.forEach(function (n) { q(n).closest('.f').classList.add('err'); });
-        msg.textContent = 'Lütfen adınızı, telefonunuzu ve programı eksiksiz yazın.';
+        msg.textContent = q('program') ? 'Lütfen adınızı, telefonunuzu ve programı eksiksiz yazın.' : 'Lütfen adınızı ve telefonunuzu eksiksiz yazın.';
         q(bad[0]).focus(); return;
       }
       if (!q('onay').checked) { msg.textContent = 'Göndermeden önce onay kutusunu işaretleyin.'; return; }
       var program = val('program') || form.getAttribute('data-program');
-      var lines = ['Merhaba, 2027 Ramazan Umresi için ön kayıt bırakmak istiyorum.', '',
+      var lines = ['Merhaba, 2027 Ramazan umresi için ön kayıt bırakmak istiyorum.', '',
         'Ad Soyad: ' + val('ad'), 'Telefon: ' + val('tel')];
       if (val('sehir')) lines.push('Şehir: ' + val('sehir'));
       lines.push('Program: ' + program, 'Kişi sayısı: ' + val('kisi'), 'Oda: ' + val('oda'));
