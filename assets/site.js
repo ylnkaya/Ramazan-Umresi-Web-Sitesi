@@ -87,10 +87,13 @@
       b.querySelector('i').addEventListener('animationend', function () { if (k === hc) heroGo(hc + 1); });
     });
     var loadBgs = function () {
+      /* İlk görselde tarayıcı .webp'yi seçtiyse diğerleri de .webp gelsin */
+      var first = hero.querySelector('.hero__bg img'), webp = !!first && /\.webp$/.test(first.currentSrc || '');
+      var u = function (src) { return 'url(' + (webp ? src.replace(/\.jpg$/, '.webp') : src) + ')'; };
       hb.forEach(function (b) {
         if (!b.dataset.bg) return;
-        b.style.setProperty('--bg', 'url(' + b.dataset.bg + ')');
-        b.style.setProperty('--bgm', 'url(' + b.dataset.bgm + ')');
+        b.style.setProperty('--bg', u(b.dataset.bg));
+        b.style.setProperty('--bgm', u(b.dataset.bgm));
       });
     };
     if (document.readyState === 'complete') loadBgs(); else window.addEventListener('load', loadBgs);
@@ -142,7 +145,7 @@
     function show(i) {
       cur = (i + items.length) % items.length;
       var im = items[cur].querySelector('img');
-      lb.querySelector('img').src = im.src; lb.querySelector('img').alt = im.alt;
+      lb.querySelector('img').src = im.currentSrc || im.src; lb.querySelector('img').alt = im.alt;
       var cap = lb.querySelector('.lb__cap');
       cap.innerHTML = '<b></b>'; cap.firstChild.textContent = (cur + 1) + ' / ' + items.length;
       cap.appendChild(document.createTextNode(im.getAttribute('data-cap') || im.alt));
