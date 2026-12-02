@@ -573,7 +573,11 @@ def hero_slides():
         <a class="btn btn--gold" href="#programlar">Programları gör</a>
         <a class="btn btn--line" href="#" data-wa="Merhaba, 2027 Ramazan umresi hakkında bilgi almak istiyorum.">{WA_SVG} WhatsApp'tan sor</a>
       </div>
-      <div class="hero__dots" role="group" aria-label="Giriş görselleri">{dots}</div>
+      <div class="hero__nav">
+        <button type="button" class="hero__arrow" data-dir="-1" aria-label="Önceki görsel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="hero__dots" role="group" aria-label="Giriş görselleri">{dots}</div>
+        <button type="button" class="hero__arrow" data-dir="1" aria-label="Sonraki görsel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
     </div>
   </div>
 </section>'''

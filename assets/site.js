@@ -79,6 +79,9 @@
       hs.forEach(function (el, k) { if (k === hc) el.removeAttribute('aria-hidden'); else el.setAttribute('aria-hidden', 'true'); });
       hd.forEach(function (el, k) { el.setAttribute('aria-current', k === hc ? 'true' : 'false'); });
     };
+    hero.querySelectorAll('.hero__arrow').forEach(function (b) {
+      b.addEventListener('click', function () { heroGo(hc + (+b.dataset.dir)); });
+    });
     hd.forEach(function (b, k) {
       b.addEventListener('click', function () { heroGo(k); });
       b.querySelector('i').addEventListener('animationend', function () { if (k === hc) heroGo(hc + 1); });
