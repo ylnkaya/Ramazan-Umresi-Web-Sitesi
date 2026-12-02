@@ -6,6 +6,9 @@ Kullanım (depo kökünden):  python3 tools/build.py
 Fiyat, tarih, otel gibi bilgileri değiştirmek için aşağıdaki SITE ve PROGRAMS
 verisini düzenleyip betiği tekrar çalıştırın. Üretilen .html dosyalarını
 elle düzenlemeyin; bir sonraki çalıştırmada üzerine yazılır.
+
+Yeni bir .jpg fotoğraf eklediyseniz önce  python3 tools/webp.py  çalıştırın:
+hafif .webp kopyasını üretir, bu betik de görseli <picture> ile sunar.
 """
 import datetime as dt
 import hashlib
