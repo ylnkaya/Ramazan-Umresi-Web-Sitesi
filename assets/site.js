@@ -184,25 +184,22 @@
   if (calc) {
     var CD = JSON.parse(document.getElementById('calc-data').textContent);
     var money = function (n) { return '$' + n.toLocaleString('tr-TR'); };
-    var psel = calc.querySelector('select[name=p]'), bedBox = calc.querySelector('.calc__bed'), bed = bedBox.querySelector('input');
+    var psel = calc.querySelector('select[name=p]');
     var wantP = new URLSearchParams(location.search).get('program');
     CD.programs.forEach(function (p, i) { if (p.slug === wantP) psel.value = String(i); });
     var num = function (n) { return +calc.querySelector('output[data-n="' + n + '"]').textContent; };
     var calcGo = function () {
       var p = CD.programs[+psel.value], room = calc.querySelector('input[name=oda]:checked').value, price = p.rooms[room];
       calc.querySelectorAll('[data-r]').forEach(function (s) { s.textContent = money(p.rooms[s.getAttribute('data-r')]); });
-      var a = num('a'), kids = 0, total = a * price, people = [a + ' yetişkin'], rows = [[a + ' yetişkin × ' + money(price), a * price]];
-      CD.kids.forEach(function (k, i) { kids += num('k' + i); });
-      var withBed = bed.checked && kids > 0;
+      var a = num('a'), total = a * price, people = [a + ' yetişkin'], rows = [[a + ' yetişkin × ' + money(price), a * price]];
       CD.kids.forEach(function (k, i) {
         var n = num('k' + i);
         if (!n) return;
-        var each = withBed ? price - CD.bed : k[1];
+        var each = k[1];
         rows.push([n + ' çocuk, ' + k[0] + ' × ' + money(each), n * each]);
         people.push(n + ' çocuk (' + k[0] + ')');
         total += n * each;
       });
-      bedBox.hidden = !kids;
       var ul = calc.querySelector('.calc__lines');
       ul.innerHTML = '';
       rows.forEach(function (r) {
@@ -217,7 +214,7 @@
         c.querySelector('[data-d="1"]').disabled = v >= +o.getAttribute('data-max');
       });
       var msg = 'Merhaba, fiyat hesaplayıcıda şu seçimi yaptım:\nProgram: ' + p.name + ' (' + p.days + ' gün)\nOda: ' + room + ' kişilik\nKişiler: ' +
-        people.join(', ') + '\n' + (withBed ? 'Çocuklar ayrı yatakta\n' : '') + 'Hesaplanan toplam: ' + money(total) + '\nBu seçenek için bilgi almak istiyorum.';
+        people.join(', ') + '\nHesaplanan toplam: ' + money(total) + '\nBu seçenek için bilgi almak istiyorum.';
       calc.querySelector('[data-calc-wa]').href = waUrl(msg);
     };
     calc.addEventListener('change', calcGo);
