@@ -51,11 +51,11 @@ INCLUDED = [
     "Suudi Arabistan umre vizesi işlemleri ve ücretleri",
     "Havalimanında karşılama ve uğurlama",
     "Diyanet kimlik kartı ve umre seyahat sigortası",
-    "Mekke ve Medine'de belirtilen ekonomik otellerde konaklama",
+    "Mekke ve Medine'de belirtilen servisli otellerde konaklama",
     "Havalimanı – otel ve Mekke – Medine arası transferler",
     "Mekke ve Medine'deki tüm ziyaretler",
     "Tenim, Hudeybiye, Cirane ve Arafat umreleri",
-    "Sabah kahvaltısı ve akşam yemeği",
+    "Ramazan'da sahur ve iftar, diğer günlerde kahvaltı ve akşam yemeği",
     "Yeşil Turizm rehberlik hizmetleri",
     "Umre rehberi kitabı",
     "Seyahat çantası, omuz çantası ve terlik çantası",
@@ -71,13 +71,12 @@ NOTES = [
     "Tur dönüş tarihinden önce dönmek isteyen yolcularımızın bilet ve transfer ücretleri kendilerine aittir.",
 ]
 KIDS = [("0–2 yaş", 550), ("3–5 yaş", 900), ("6–11 yaş", 1050)]
-KIDS_NOTE = "Çocuğunuz için ayrı yatak isterseniz programın kişi başı fiyatı 100 USD indirimle uygulanır. 12 yaş ve üzeri için yetişkin fiyatı geçerlidir."
-KID_BED = 100  # ayrı yatakta kalan çocuk: programın kişi başı fiyatından indirim (USD), KIDS_NOTE ile aynı olmalı
+KIDS_NOTE = "12 yaş ve üzeri için yetişkin fiyatı geçerlidir."
 HOTEL_MEKKE = {"name": "Hidaya Towers", "line": "Servisli otel · Maskuta durağı, Zemzem Tower arkası"}
 HOTEL_MEDINE = {"name": "Merkeziye bölgesi", "line": "Mescid-i Nebevî'ye yaklaşık 350 m, yürüme mesafesinde"}
 COMMON = ["6 umre", "Bedir ziyareti", "Taif gezisi"]
 HOTEL_FACTS = ('<ul class="hfacts"><li>Harem\'e servis</li><li>Maskuta durağı, Zemzem Tower arkası</li>'
-               '<li>2, 3 ve 4 kişilik odalar</li><li>Kahvaltı ve akşam yemeği dahil</li></ul>')
+               '<li>2, 3 ve 4 kişilik odalar</li><li>Sahur ve iftar dahil</li></ul>')
 
 PROGRAMS = [
     {
@@ -714,7 +713,7 @@ def page_index():
 <section class="sec" id="programlar">
   <div class="wrap">
     <div class="sec-head"><div class="kicker">Programlar</div><h2>Size uyan süreyi seçin</h2>
-      <p>Uçak bileti, vize, otel, transferler, kahvaltı ve akşam yemeği tek fiyata dahil. Kişi başı <b>{usd(min(from_price(p) for p in PROGRAMS))}'dan</b> başlayan fiyatlarla, Ramazan umresinin en uygun seçenekleri arasında. Ramazan'ın tamamını kapsayan 42 günlük programlarda fiyat kişi başı <b>{usd(tam_lo)}'dan</b> başlıyor; bu, günde $40'ın altında demek.</p></div>
+      <p>Uçak bileti, vize, otel, transferler, sahur ve iftar tek fiyata dahil. Kişi başı <b>{usd(min(from_price(p) for p in PROGRAMS))}'dan</b> başlayan fiyatlarla, Ramazan umresinin en uygun seçenekleri arasında. Ramazan'ın tamamını kapsayan 42 günlük programlarda fiyat kişi başı <b>{usd(tam_lo)}'dan</b> başlıyor; bu, günde $40'ın altında demek.</p></div>
     <div class="cards">{cards}</div>
     <p style="margin-top:22px"><a href="ramazan-umresi-fiyatlari.html#hesapla" style="color:var(--gold2);font-weight:600">Aileniz için toplam fiyatı hesaplayın →</a></p>
   </div>
@@ -742,7 +741,7 @@ def page_index():
     <div class="sec-head"><div class="kicker">Neden biz</div><h2>Yolculuğun her adımında aynı ekip</h2></div>
     <div class="why">
       <div class="why__item">{icon("shield")}<h3>Belgeli ve adresli</h3><p>{SITE['firma']}, TÜRSAB {SITE['tursab']} numaralı belgeyle çalışan, IATA ({SITE['iata']}) üyesi bir acentedir. Bursa'daki ofisimize gelip programı yüz yüze konuşabilirsiniz. Belge numaramızı <a href="{SITE['tursab_url']}" target="_blank" rel="noopener">TÜRSAB'ın sitesinde</a> sorgulayabilirsiniz.</p></div>
-      <div class="why__item">{icon("plane")}<h3>Fiyat baştan net</h3><p>Uçak bileti, vize, sigorta, konaklama, transferler, kahvaltı ve akşam yemeği fiyata dahil. Dahil olmayanlar ve iptal koşulları da her program sayfasında yazılı.</p></div>
+      <div class="why__item">{icon("plane")}<h3>Fiyat baştan net</h3><p>Uçak bileti, vize, sigorta, konaklama, transferler, sahur ve iftar fiyata dahil. Dahil olmayanlar ve iptal koşulları da her program sayfasında yazılı.</p></div>
       <div class="why__item">{icon("users")}<h3>Rehber yanınızda</h3><p>Deneyimli rehberlerimiz eşliğinde 6 umre yapar, Bedir ve Taif'i ziyaret edersiniz. Umre rehberi kitabı ve yol çantalarınız bizden.</p></div>
     </div>
   </div>
@@ -906,7 +905,7 @@ def page_konaklama():
       <img class="medphoto" src="images/genel/nabawi-night.jpg" alt="Gece Mescid-i Nebevî, Medine" loading="lazy" decoding="async"></div>
     <div class="facts-box"><dl>
       <dt>Oda tipleri</dt><dd>2, 3 ve 4 kişilik</dd>
-      <dt>Yemek</dt><dd>Sabah kahvaltısı ve akşam yemeği</dd>
+      <dt>Yemek</dt><dd>Ramazan'da sahur ve iftar, diğer günlerde kahvaltı ve akşam yemeği</dd>
       <dt>Transfer</dt><dd>Havalimanı – otel ve Mekke – Medine arası dahil</dd>
       <dt>Harem servisi</dt><dd>Otelden Harem'e servis, Maskuta durağı</dd>
     </dl></div>
@@ -961,7 +960,7 @@ SSS = [
     ("Nasıl kayıt olurum?", "Sitedeki ön kayıt formunu doldurun ya da WhatsApp'tan yazın. Sizi arayıp programı, odaları ve gerekli belgeleri anlatırız. Kesin kayıt yazılı sözleşme ve ödemeyle tamamlanır."),
     ("Ön kayıt beni bağlar mı?", "Hayır. Ön kayıt yalnızca sizi aramamız için bir talep. Karar vermeden önce bütün sorularınızı sorabilirsiniz."),
     ("Programlar hangi tarihlerde?", "Ramazan Başı 5 – 18 Şubat, Ramazan Sonu 24 Şubat – 15 Mart, iki Tam Ramazan programı 5 Şubat – 18 Mart 2027 tarihleri arasında. Gidişler İstanbul Sabiha Gökçen'den Cidde'ye, dönüşler Medine'den İstanbul'a."),
-    ("Fiyata neler dahil?", "Uçak bileti, umre vizesi, Diyanet kartı ve seyahat sigortası, konaklama, transferler, Mekke ve Medine ziyaretleri, 6 umre, kahvaltı ve akşam yemeği, rehberlik, umre rehberi kitabı, yol çantaları ve 5 litre zemzem. Kişisel harcamalar, otel ekstraları ve yurt dışı çıkış harcı dahil değildir."),
+    ("Fiyata neler dahil?", "Uçak bileti, umre vizesi, Diyanet kartı ve seyahat sigortası, konaklama, transferler, Mekke ve Medine ziyaretleri, 6 umre, sahur ve iftar, rehberlik, umre rehberi kitabı, yol çantaları ve 5 litre zemzem. Kişisel harcamalar, otel ekstraları ve yurt dışı çıkış harcı dahil değildir."),
     ("Hangi otellerde kalacağız?", "Mekke'de servisli Hidaya Towers'ta (Maskuta durağı, Zemzem Tower arkası), Medine'de Mescid-i Nebevî'ye yaklaşık 350 metre mesafedeki Merkeziye bölgesinde kalıyoruz."),
     ("Ödeme ve taksit seçenekleri neler?", "Ödeme planı ve taksit seçeneklerini kayıt görüşmesinde sizinle birlikte belirliyoruz. WhatsApp'tan yazmanız ya da ön kayıt bırakmanız yeterli."),
     ("Odada kaç kişi kalıyor?", "2, 3 ve 4 kişilik oda seçenekleri var. Odadaki kişi sayısı arttıkça kişi başı fiyat düşer."),
@@ -1062,7 +1061,7 @@ REHBER_SSS = [
     ("2027 Ramazan ayı ne zaman başlıyor?", "Diyanet takvimine göre ilk oruç 8 Şubat 2027 Pazartesi günü tutulacak, ilk teravih 7 Şubat Pazar akşamı kılınacak. Suudi Arabistan'da Ramazan hilal gözlemine göre ilan edildiği için Mekke'de başlangıç bir gün farklı olabilir."),
     ("2027 Kadir Gecesi hangi gün?", "Diyanet takvimine göre Kadir Gecesi 5 Mart 2027 Cuma'yı Cumartesi'ye bağlayan gecedir. Ramazan Sonu ve iki Tam Ramazan programımızda bu geceyi Mekke'de geçirirsiniz."),
     ("Ramazan umresi kaç gün sürer?", "Programlarımız 14, 20 ve 42 gün sürer. 14 günlük program Ramazan'ın başını, 20 günlük program son günlerini ve bayramı, 42 günlük programlar ise Ramazan'ın tamamını kapsar."),
-    ("2027 Ramazan umresi fiyatları ne kadar?", f"Kişi başı fiyatlar programa ve odadaki kişi sayısına göre {usd(min(from_price(x) for x in PROGRAMS))} ile {usd(max(max(r[1] for r in x['rooms']) for x in PROGRAMS))} arasındadır. Uçak, vize, sigorta, konaklama, transferler, kahvaltı ve akşam yemeği fiyata dahildir."),
+    ("2027 Ramazan umresi fiyatları ne kadar?", f"Kişi başı fiyatlar programa ve odadaki kişi sayısına göre {usd(min(from_price(x) for x in PROGRAMS))} ile {usd(max(max(r[1] for r in x['rooms']) for x in PROGRAMS))} arasındadır. Uçak, vize, sigorta, konaklama, transferler, sahur ve iftar fiyata dahildir."),
     ("Ne zaman kayıt olmalıyım?", "Ramazan, Mekke'de otel ve uçuş talebinin en yüksek olduğu dönemdir. Erken kayıt, istediğiniz tarih ve oda seçeneğini ayırmanızı sağlar. Ödemesini tamamlayan misafirlerimiz sonradan gelen vize ve bilet zamlarından etkilenmez."),
 ]
 
@@ -1158,11 +1157,10 @@ def page_rehber():
 ''' + footer())
 
 
-def calc_msg(p, room, people, bed, total):
+def calc_msg(p, room, people, total):
     """Fiyat hesaplayıcının WhatsApp mesajı; site.js'teki hesaplayıcı aynı metni üretir."""
     return ("Merhaba, fiyat hesaplayıcıda şu seçimi yaptım:\n"
             f"Program: {p['full']} ({p['days']} gün)\nOda: {room} kişilik\nKişiler: {', '.join(people)}\n"
-            + ("Çocuklar ayrı yatakta\n" if bed else "")
             + f"Hesaplanan toplam: {usd(total)}\nBu seçenek için bilgi almak istiyorum.")
 
 
@@ -1175,7 +1173,7 @@ def calculator():
     total0 = d_adult * price0
     data = {"programs": [{"slug": x["slug"], "name": x["full"], "days": x["days"],
                           "rooms": {str(n): v for n, v in x["rooms"]}} for x in PROGRAMS],
-            "kids": KIDS, "bed": KID_BED}
+            "kids": KIDS}
     # kısa adlar telefonda seçim kutusuna sığsın: "Ramazan Başı · 14 gün", "Tam Ramazan · 38 gün Mekke"
     short = lambda x: x["full"] if "·" in x["full"] else f'{x["name"]} · {x["days"]} gün'
     opts = "".join(f'<option value="{k}"{" selected" if k == d_p else ""}>{e(short(x))}</option>' for k, x in enumerate(PROGRAMS))
@@ -1190,7 +1188,7 @@ def calculator():
                 f'<button type="button" data-d="1" aria-label="Artır">+</button></div></div>')
     people = counter("a", "Yetişkin", "12 yaş ve üzeri", d_adult, 1, 10)
     people += "".join(counter(f"k{k}", "Çocuk", a, 0, 0, 6) for k, (a, _) in enumerate(KIDS))
-    msg0 = calc_msg(p0, d_room, [f"{d_adult} yetişkin"], False, total0)
+    msg0 = calc_msg(p0, d_room, [f"{d_adult} yetişkin"], total0)
     return f'''<section class="sec sec--cream" id="hesapla">
   <div class="wrap">
     <div class="sec-head"><div class="kicker">Fiyat hesaplama</div><h2>Toplam fiyatı hesaplayın</h2>
@@ -1201,13 +1199,12 @@ def calculator():
         <fieldset class="calc__rooms"><legend>Oda</legend><div class="seg">{rooms}</div>
           <p class="note">Kişi başı fiyat, odayı kaç kişinin paylaştığına göre değişir.</p></fieldset>
         <div class="calc__ppl">{people}</div>
-        <label class="calc__bed" hidden><input type="checkbox" name="yatak"><span>Çocuklar ayrı yatakta kalsın (kişi başı fiyattan {KID_BED} USD indirimli)</span></label>
       </div>
       <div class="calc__out" aria-live="polite">
         <small>Toplam</small>
         <b class="calc__total">{usd(total0)}</b>
         <ul class="calc__lines"><li><span>{d_adult} yetişkin × {usd(price0)}</span><b>{usd(total0)}</b></li></ul>
-        <p class="calc__note">Uçak, vize, sigorta, konaklama, transferler, kahvaltı ve akşam yemeği dahil. Kesin tutarı ve ödeme seçeneklerini görüşmemizde netleştiriyoruz.</p>
+        <p class="calc__note">Uçak, vize, sigorta, konaklama, transferler, sahur ve iftar dahil. Kesin tutarı ve ödeme seçeneklerini görüşmemizde netleştiriyoruz.</p>
         <a class="btn btn--wa" href="#" data-wa="{e(msg0)}" data-calc-wa>{WA_SVG} WhatsApp'tan gönder</a>
       </div>
     </form>
@@ -1232,7 +1229,7 @@ def page_fiyatlar():
                  ld=[offers, ld_crumbs([("2027 Ramazan Umresi Fiyatları", "ramazan-umresi-fiyatlari.html")])])
             + header(cta="#on-kayit") + f'''
 <main>
-<section class="pagehead"><div class="wrap"><h1>2027 Ramazan Umresi Fiyatları</h1><p>Dört programın kişi başı fiyatları tek tabloda. Uçak, vize, sigorta, konaklama, transferler, kahvaltı ve akşam yemeği fiyata dahildir.</p></div></section>
+<section class="pagehead"><div class="wrap"><h1>2027 Ramazan Umresi Fiyatları</h1><p>Dört programın kişi başı fiyatları tek tabloda. Uçak, vize, sigorta, konaklama, transferler, sahur ve iftar fiyata dahildir.</p></div></section>
 
 <section class="sec">
   <div class="wrap">
@@ -1304,7 +1301,7 @@ def page_kirk_gun():
     once = (RAMAZAN["start"] - dep).days
     kids = ", ".join(f"{a} {usd(v)}" for a, v in KIDS)
     sss = [
-        ("40 günlük Ramazan umresi ne kadar?", f"2027 Tam Ramazan programlarımızda kişi başı fiyat, programa ve odadaki kişi sayısına göre {usd(lo)} ile {usd(hi)} arasında. Uçak bileti, vize, sigorta, konaklama, transferler, kahvaltı ve akşam yemeği fiyata dahil."),
+        ("40 günlük Ramazan umresi ne kadar?", f"2027 Tam Ramazan programlarımızda kişi başı fiyat, programa ve odadaki kişi sayısına göre {usd(lo)} ile {usd(hi)} arasında. Uçak bileti, vize, sigorta, konaklama, transferler, sahur ve iftar fiyata dahil."),
         ("Neden 40 değil 42 gün?", f"Gidiş {tarih(dep)}'ta, Ramazan başlamadan {once} gün önce; dönüş {tarih(ret)}'ta, bayramdan sonra. Böylece Ramazan'ın hiçbir gününü kaçırmaz, bayramdan sonra Medine'de de vakit geçirirsiniz."),
         ("Kadir Gecesi'ni Mekke'de geçirebilir miyim?", "Evet. Diyanet takvimine göre 2027 Kadir Gecesi 5 Mart Cuma'yı Cumartesi'ye bağlayan gece; iki Tam Ramazan programında da bu tarihte Mekke'desiniz."),
         ("Medine'de kaç gün kalınıyor?", f"Program {mk['no']}'te {mk['medine']} gün, Program {md['no']}'te {md['medine']} gün. Medine otelimiz {HOTEL_MEDINE['name']}nde; {HOTEL_MEDINE['line']}."),
@@ -1313,7 +1310,7 @@ def page_kirk_gun():
     path = "40-gunluk-ramazan-umresi.html"
     wa = "Merhaba, 42 günlük Tam Ramazan programları hakkında bilgi almak istiyorum."
     return (head("40 Günlük Ramazan Umresi 2027 | Tam Ramazan Programları ve Fiyatları",
-                 f"40 günlük Ramazan umresi 2027: Ramazan'ın tamamını kapsayan 42 günlük iki program, {tarih(dep)} – {tarih(ret)}. Kişi başı {usd(lo)}'dan; uçak, vize, otel, kahvaltı ve akşam yemeği dahil.",
+                 f"40 günlük Ramazan umresi 2027: Ramazan'ın tamamını kapsayan 42 günlük iki program, {tarih(dep)} – {tarih(ret)}. Kişi başı {usd(lo)}'dan; uçak, vize, otel, sahur ve iftar dahil.",
                  path, ld=[ld_article("40 Günlük Ramazan Umresi 2027", path), ld_faq(sss), ld_crumbs([("40 Günlük Ramazan Umresi", path)])])
             + header(cta="#on-kayit") + f'''
 <main>
@@ -1451,7 +1448,7 @@ def page_bursa():
         ("Bursa'daki ofisiniz nerede?", f"Ofisimiz {SITE['adres']} adresinde. Çalışma saatlerimiz: {SITE['saat']}."),
         ("Kayıt için ofise gelmem gerekiyor mu?", "Gerekmiyor. Programları ve kayıt adımlarını WhatsApp ya da telefonla da anlatıyoruz. Dilerseniz ofisimize gelip yüz yüze de görüşebilirsiniz."),
         ("Uçuşlar Bursa'dan mı kalkıyor?", "Hayır. Gidiş uçuşlarımız İstanbul Sabiha Gökçen Havalimanı'ndan Cidde'ye, dönüş uçuşları Medine'den İstanbul'a."),
-        ("Ramazan umresi fiyatları ne kadar?", f"Kişi başı fiyatlar programa ve odadaki kişi sayısına göre {usd(lo)} ile {usd(hi)} arasında. Uçak bileti, vize, sigorta, konaklama, transferler, kahvaltı ve akşam yemeği fiyata dahil."),
+        ("Ramazan umresi fiyatları ne kadar?", f"Kişi başı fiyatlar programa ve odadaki kişi sayısına göre {usd(lo)} ile {usd(hi)} arasında. Uçak bileti, vize, sigorta, konaklama, transferler, sahur ve iftar fiyata dahil."),
     ]
     path = "bursa-ramazan-umresi.html"
     return (head("Bursa Ramazan Umresi 2027 | Bursa Ofisli Yeşil Turizm",
@@ -1484,7 +1481,7 @@ def page_bursa():
 <section class="sec sec--cream">
   <div class="wrap">
     <div class="sec-head"><div class="kicker">Programlar</div><h2>2027 Ramazan umresi programlarımız</h2>
-      <p>Uçak bileti, vize, sigorta, konaklama, transferler, kahvaltı ve akşam yemeği tek fiyata dahil. Kişi başı {usd(lo)}'dan başlayan fiyatlar.</p></div>
+      <p>Uçak bileti, vize, sigorta, konaklama, transferler, sahur ve iftar tek fiyata dahil. Kişi başı {usd(lo)}'dan başlayan fiyatlar.</p></div>
     <div class="others" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">{prog_links(PROGRAMS)}</div>
     <p style="margin-top:18px"><a href="ramazan-umresi-fiyatlari.html#hesapla" style="color:var(--gold2);font-weight:600">Aileniz için toplam fiyatı hesaplayın →</a></p>
   </div>

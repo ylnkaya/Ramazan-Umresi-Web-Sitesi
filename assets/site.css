@@ -479,9 +479,6 @@ a.badge:hover{border-color:var(--gold)}
 .cnt__c button:hover:not(:disabled){background:var(--navy);color:#fff}
 .cnt__c button:disabled{opacity:.3;cursor:default}
 .cnt__c output{min-width:22px;text-align:center;font-weight:600;font-size:1.1rem;color:var(--navy2);font-variant-numeric:lining-nums tabular-nums}
-.calc__bed{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:.95rem;cursor:pointer}
-.calc__bed[hidden]{display:none}
-.calc__bed input{width:18px;height:18px;margin-top:3px;flex-shrink:0;accent-color:var(--navy)}
 .calc__out{position:sticky;top:calc(var(--hdr) + 16px);background:var(--navy2);color:#fff;border-radius:20px;padding:26px}
 .calc__out>small{display:block;font-size:.8rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
 .calc__total{display:block;font-family:var(--serif);font-size:3.2rem;font-weight:600;line-height:1.1;margin:4px 0 14px;font-variant-numeric:lining-nums}
